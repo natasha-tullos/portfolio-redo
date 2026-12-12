@@ -40,6 +40,26 @@ const studio = (() => {
     fn();
     ctx.restore();
   }
+  const diningChair = new Path2D('M964 545 Q972 524 989 536 L1017 588 1030 587 1031 638 1021 652 1018 682 1010 686 1009 658 992 659 986 704 976 704 979 653 981 614 Z');
+  const diningTable = new Path2D('M1027 507 L1056 504 1051 488 1064 487 1060 475 1074 470 1085 457 1103 464 1114 456 1127 466 1142 471 1149 487 1141 505 1188 505 1194 631 1181 641 1176 721 1157 723 1156 643 1068 643 1064 723 1043 724 1042 640 1027 634 Z');
+  function diningLayer() {
+    ctx.save();
+    ctx.clip(diningTable);
+    ctx.drawImage(plate,0,0,W,H);
+    ctx.restore();
+    ctx.save();
+    ctx.clip(diningChair);
+    ctx.drawImage(plate,0,0,W,H);
+    ctx.restore();
+  }
+  function secondChair() {
+    ctx.save();
+    ctx.translate(2217,-9);
+    ctx.scale(-1,1);
+    ctx.clip(diningChair);
+    ctx.drawImage(plate,0,0,W,H);
+    ctx.restore();
+  }
   function draw(next) {
     state = next;
     if (!plate.naturalWidth) return;
@@ -69,14 +89,15 @@ const studio = (() => {
       piece(dog);
       if (next.alert) ctx.drawImage(cast, 1269, 465, 38, 38, 1269, 465, 38, 38);
     });
-    if (next.y < next.dogY) { person(); pet(); } else { pet(); person(); }
+    const layers = [[next.y, person], [next.dogY, pet], [.753, secondChair], [.77, diningLayer]];
+    layers.sort(([a],[b]) => a-b).forEach(([,paint]) => paint());
   }
   // Each object has a floor position where the visitor can approach it.
   const props = {
     desk: [58, 351, 420, 164, .27, .71],
     chair: [269,493,127,162,.26,.72],
     shelf: [492, 202, 199, 367, .36, .65],
-    table: [1029, 503, 164, 220, .73, .76],
+    table: [1029, 503, 164, 220, .756, .76],
     cabinet: [1172, 428, 73, 102, .735, .607],
     recorder: [1496, 371, 137, 202, .90, .65],
     door: [143, 697, 96, 85, .153, .795]
@@ -88,10 +109,10 @@ const studio = (() => {
   function walkable(x,y) {
     if (x < .14 || x > .96 || y < .585 || y > .795) return false;
     if (x > .42 && x < .56 && y > .665) return false;
-    if (x > .575 && x < .718 && y < .775) return false;
+    if (x > .575 && x < .748 && y > .637 && y < .775) return false;
     return !(x < .247 && y < .71);
   }
-  const junctions = [[.265,.635],[.265,.74],[.39,.635],[.56,.635],[.565,.784],[.732,.784],[.735,.605]];
+  const junctions = [[.265,.635],[.265,.74],[.39,.635],[.56,.635],[.565,.784],[.756,.784],[.756,.623],[.565,.623],[.735,.605]];
   function clearPath(x,y,gx,gy) {
     const steps = Math.ceil(Math.hypot(gx-x,gy-y)*250);
     for (let i=1;i<=steps;i++) {

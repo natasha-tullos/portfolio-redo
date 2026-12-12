@@ -58,3 +58,7 @@ dialog::backdrop{background:#35102b40}
 #pet-brazos.petted::after{content:"♥";position:absolute;top:-15%;left:44%;color:#d45c87;text-shadow:1px 2px #532842;font-size:clamp(18px,3vw,38px);pointer-events:none;animation:pet-heart .8s ease-out 2}
 @keyframes pet-heart{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-65%)}}
 @media(prefers-reduced-motion:reduce){#pet-brazos.petted::after{animation:none}}
+#pet-brazos.petted::before{content:"☞";font: bold clamp(22px,3.4vw,49px)/1 Georgia,serif;position:absolute;left:20%;top:-5%;color:#ffd4ae;text-shadow:1px 2px #4c2839;pointer-events:none;transform-origin:80% 60%;animation:ear-scratch .24s ease-in-out alternate 6}
+#pet-brazos.petted.faces-right::before{left:59%}
+@keyframes ear-scratch{from{transform:translate(0,-4px) rotate(112deg)}to{transform:translate(-3px,5px) rotate(133deg)}}
+@media(prefers-reduced-motion:reduce){#pet-brazos.petted::before{animation:none;transform:rotate(120deg)}}

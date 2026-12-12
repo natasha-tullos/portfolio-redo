@@ -108,6 +108,9 @@ let seated = false;
 const petButton = document.querySelector('#pet-brazos');
 let petTimer;
 function petBrazos() {
+  petButton.classList.remove('petted');
+  void petButton.offsetWidth;
+  petButton.classList.toggle('faces-right', !dogLeft);
   petButton.classList.add('petted');
   hint.textContent = 'Brazos leans in for another ear scratch 😊';
   clearTimeout(petTimer);
@@ -139,13 +142,8 @@ function update() {
   const px = x * room.clientWidth;
   const py = y * room.clientHeight;
   const previous = nearby;
-  nearby = props.find(prop => {
-    const [ax, ay] = studio.approach(prop.dataset.story);
-    if (Math.hypot((x-ax)*room.clientWidth,(y-ay)*room.clientHeight) < 24) return true;
-    const box = bounds(prop);
-    return Math.hypot(px - Math.max(box.left, Math.min(box.right, px)),
-      py - Math.max(box.top, Math.min(box.bottom, py))) < 30;
-  });
+  const nearest = closestProp();
+  nearby = nearest.distance < 105 ? nearest.prop : undefined;
   if (previous !== nearby) {
     previous?.classList.remove('near');
     nearby?.classList.add('near');
@@ -270,23 +268,43 @@ function walkTo(prop) {
   wake();
 }
 
-room.addEventListener('keydown', event => {
-  if (seated || event.target !== room) return;
+function closestProp() {
+  let best = {distance: Infinity};
+  for (const prop of props) {
+    const [px,py] = studio.approach(prop.dataset.story);
+    const distance = Math.hypot((x-px)*1672,(y-py)*941);
+    if (distance < best.distance) best = {prop,distance};
+  }
+  return best;
+}
+function interact() {
+  if (seated || dialogue.open) return;
+  const nearest = closestProp();
+  if (withinPettingDistance() && nearest.distance > Math.hypot((x-dogX)*1672,(y-dogY)*941)) petBrazos();
+  else if (nearest.distance < 105) openStory(nearest.prop);
+  else walkTo(nearest.prop);
+}
+document.addEventListener('keydown', event => {
+  if (seated || dialogue.open || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (event.target.closest('input,textarea,select,[contenteditable],a')) return;
+  if (event.key === 'Enter' && event.target.closest('button')) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (Object.hasOwn(directions, key)) {
     event.preventDefault();
     destination = undefined;
     keys.set(event.code, directions[key]);
     wake();
-  } else if (key === 'Enter' && withinPettingDistance() && (!nearby || nearby !== cabinet)) petBrazos();
-  else if (key === 'Enter' && nearby) openStory(nearby);
+  } else if (key === 'Enter') {
+    event.preventDefault();
+    if (!event.repeat) interact();
+  }
 });
 window.addEventListener('keyup', event => keys.delete(event.code));
 window.addEventListener('blur', () => keys.clear());
 window.addEventListener('resize', update);
 room.addEventListener('focusout', () => keys.clear());
 props.forEach(prop => prop.addEventListener('click', () => walkTo(prop)));
-document.querySelector('#interact').addEventListener('click', () => { if (nearby) openStory(nearby); });
+document.querySelector('#interact').addEventListener('click', interact);
 document.querySelectorAll('[data-key]').forEach(button => {
   button.addEventListener('pointerdown', event => {
     if (seated || event.button !== 0) return;
