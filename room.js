@@ -1,5 +1,5 @@
 const stories = {
-  book: { title: 'On my desk', pages: ["Ah, I'm still reading Clean Architecture by Martin Fowler"] },
+  book: { title: 'On my desk', pages: ["Ah, I'm still reading Clean Architecture by Robert C. Martin"] },
   cabinet: { title: 'Treat cabinet', pages: ['Brazos... is asking for snacks from the treat cabinet again.'] },
   recorder: {
     title: 'Audio guide',
