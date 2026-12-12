@@ -352,8 +352,15 @@ document.addEventListener('keydown', event => {
     if (event.key === 'Enter') { event.preventDefault(); if (!event.repeat) standFromKnitting(); }
     return;
   }
-  if (seated || dialogue.open || event.altKey || event.metaKey || event.ctrlKey) return;
-  if (event.target.closest('input,textarea,select,[contenteditable],a')) return;
+  if (dialogue.open || event.altKey || event.metaKey || event.ctrlKey) return;
+  // Typing to the voice guide stays with the guide.
+  if (event.target.closest('input,textarea,select,[contenteditable],a,elevenlabs-convai')) return;
+  if (seated) {
+    // Walking away from the desk ends the interview, like clicking elsewhere.
+    const walk = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (!Object.hasOwn(directions, walk)) return;
+    leaveInterview();
+  }
   if (event.key === 'Enter' && event.target.closest('button')) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (Object.hasOwn(directions, key)) {
@@ -431,6 +438,8 @@ function openVoice(agentId) {
   if (host.firstElementChild) return;
   const widget = document.createElement('elevenlabs-convai');
   widget.setAttribute('agent-id', agentId);
+  // Let visitors minimize the panel so it never traps them over the room.
+  widget.setAttribute('dismissible', 'true');
   const script = document.createElement('script');
   script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
   script.async = true;
