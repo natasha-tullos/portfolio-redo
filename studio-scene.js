@@ -58,12 +58,15 @@ const studio = (() => {
     ctx.drawImage(plate,0,0,W,H);
     ctx.restore();
     ctx.save();
+    ctx.translate(989,704);
+    ctx.scale(1.15,1.15);
+    ctx.translate(-989,-704);
     ctx.clip(diningChair);
     ctx.drawImage(plate,0,0,W,H);
     ctx.restore();
   }
   function secondChair() {
-    if (matchingChair.naturalWidth) ctx.drawImage(matchingChair,1178,514,132,194);
+    if (matchingChair.naturalWidth) ctx.drawImage(matchingChair,1181,509,127,199);
   }
   function knittingProject() {
     ctx.save();
@@ -94,9 +97,19 @@ const studio = (() => {
     ctx.fillStyle = '#653c40'; ctx.fillRect(760,776,117,23);
     ctx.fillStyle = '#a86e55'; ctx.fillRect(765,780,107,15);
     ctx.fillStyle = '#eac283'; ctx.fillRect(845,784,14,4);
+    // Scale the office seat around its wheelbase, keeping the desk fixed.
+    ctx.save();
+    ctx.translate(332,657);
+    ctx.scale(1.18,1.18);
+    ctx.translate(-332,-657);
+    ctx.clip(new Path2D('M272 559 Q273 542 301 540 L316 542 Q320 505 354 493 Q386 479 394 498 L392 548 Q391 573 374 578 L350 583 340 590 338 609 377 610 387 627 381 636 374 633 369 623 338 622 338 653 329 659 321 652 323 624 296 629 289 643 280 645 274 638 281 621 315 610 320 589 Q290 588 273 575 Z'));
+    ctx.drawImage(plate,0,0,W,H);
+    ctx.restore();
     if (!cast.naturalWidth) return;
     const stride = next.phase ? (1 - Math.cos(next.phase * Math.PI * 2)) / 2 : 0;
-    const person = () => actor(next.seated ? 333/W : next.x, next.seated ? 624/H : next.y, next.seated || (!vertical[next.dir] && next.facing < 0), () => {
+    const person = () => actor(next.seated ? 333/W : next.x, next.seated ? 645/H : next.y, next.seated || (!vertical[next.dir] && next.facing < 0), () => {
+      // Match the knitting portrait’s bun-to-chin measurement and keep feet anchored.
+      ctx.scale(1.42,1.42);
       if (next.seated) {
         ctx.translate(-830,-595);
         joint(backLeg,-.95);
@@ -164,7 +177,6 @@ const studio = (() => {
     book: [108,474,90,64,.151,.725],
     chair: [269,493,127,162,.26,.72],
     shelf: [492, 202, 199, 367, .36, .65],
-    table: [1029, 503, 164, 220, .756, .76],
     cabinet: [1172, 428, 73, 102, .735, .607],
     chest: [767,462,106,85,.49,.59],
     plant: [25,553,150,199,.145,.784],

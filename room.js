@@ -6,13 +6,6 @@ const stories = {
   cake: { title: 'Cheesecake', pages: ["I wonder what I should make next... ❤️"] },
   coffee: { title: 'Coffee cup', pages: ["Gosh, I truly love Addison Coffee Roasters, I should order more coffee beans from them soon ❤️"] },
   desk: { title: 'Interview', pages: ["Would you like to interview my AI voice clone?"] },
-  table: {
-    title: 'Kitchen table',
-    pages: [
-      'If a PM brings me in early, I like asking how they got the feedback. What did the customer actually say? What was going on when they asked? I’m way more useful once I know that part.',
-      'Sometimes we try a little version and find out it doesn’t make sense. I’m good with that. I’d rather give it a shot together if we can. Also, there’s cheesecake on the counter if you want a slice 👀'
-    ]
-  },
   shelf: {
     title: 'Hobby shelf',
     pages: ["Some of my hobbies includes working out, I really love strength training and doing cardio on my stationary bike. I knit and crochet, currently I'm knitting my husband a T-Shirt. I enjoy baking a variety of things like cheesecakes, cookies, breads, etc. I enjoy hanging out with friends and trying new things. I enjoy playing video games too, currently it's Super Fantasy Kingdom and Alien Isolation with my husband, next it's probably going to be Graveyard Keeper 2."]
@@ -188,7 +181,7 @@ function openStory(prop, page = 0) {
   if (prop.dataset.story === 'cake') {
     const heart = document.querySelector('#cake-heart');
     heart.style.left = x*100+'%';
-    heart.style.top = (y-.21)*100+'%';
+    heart.style.top = (y-.295)*100+'%';
     heart.hidden = false;
     heart.getAnimations().forEach(animation => animation.cancel());
     const rise = heart.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-1.4em)'}],1800);
