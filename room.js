@@ -1,23 +1,30 @@
-const stories = {
-  book: { title: 'On my desk', pages: ["Ah, I'm still reading Clean Architecture by Robert C. Martin"] },
-  cabinet: { title: 'Treat cabinet', pages: ['Brazos... is asking for snacks from the treat cabinet again.'] },
-  chest: { title: 'Keepsake chest', pages: ["I collect music boxes and have been since I was a young child. I also keep a flash drive an old manager gave me once that has videos on how to improve as an engineer that I've been very grateful for and go back to listen to. I have other hidden keepsakes here as well, like photos of my old classmates and I from my coding bootcamp days."] },
-  plant: { title: 'Jalapeño plant', pages: ["I hope I can keep the jalapeño plant that my friend gave me alive 😅"] },
-  cake: { title: 'Cheesecake', pages: ["I wonder what I should make next... ❤️"] },
-  coffee: { title: 'Coffee cup', pages: ["Gosh, I truly love Addison Coffee Roasters, I should order more coffee beans from them soon ❤️"] },
-  desk: { title: 'Interview', pages: ["Would you like to interview my AI voice clone?"] },
-  shelf: {
-    title: 'Hobby shelf',
-    pages: ["Some of my hobbies includes working out, I really love strength training and doing cardio on my stationary bike. I knit and crochet, currently I'm knitting my husband a T-Shirt. I enjoy baking a variety of things like cheesecakes, cookies, breads, etc. I enjoy hanging out with friends and trying new things. I enjoy playing video games too, currently it's Super Fantasy Kingdom and Alien Isolation with my husband, next it's probably going to be Graveyard Keeper 2."]
-  },
-  door: {
-    title: 'Front door',
-    pages: ["Onto new adventures! If you're looking for a software engineer, here's how you can find me on my adventure."],
-    links: [['LinkedIn', 'https://www.linkedin.com/in/natasha-tullos/'], ['GitHub', 'https://github.com/natasha-tullos']]
-  }
-};
-
 const room = document.querySelector('#room');
+// Narration: once a visitor turns it on at the recording shelf, every story
+// they open is read aloud from audio/stories/<story>-<page>.mp3, recorded
+// ahead of time by scripts/narrate.mjs.
+const narrator = new Audio();
+narrator.preload = 'auto';
+let narrating = false;
+function narrate(key, page) {
+  narrator.pause();
+  if (!narrating) return;
+  narrator.src = `audio/stories/${key}-${page}.mp3`;
+  narrator.currentTime = 0;
+  narrator.play().catch(() => {});
+}
+function setNarration(on) {
+  narrating = on;
+  if (on) {
+    // Play once inside this click so browsers allow narration to start
+    // later, when a story opens after the character finishes walking.
+    narrator.src = 'audio/stories/recorder-0.mp3';
+    narrator.muted = true;
+    narrator.play().then(() => { narrator.pause(); narrator.muted = false; }, () => { narrator.muted = false; });
+  } else {
+    narrator.pause();
+  }
+  hint.textContent = on ? 'Narration is on. Visit anything to hear it in my voice.' : 'Narration is off.';
+}
 const hint = document.querySelector('#hint');
 const dialogue = document.querySelector('#dialogue');
 const choices = document.querySelector('#choices');
@@ -30,6 +37,12 @@ let dogFrame = 0;
 let dogState = 'rest';
 let attentionUntil = 0;
 let cabinetOpened = false;
+let dogStuckFor = 0;
+
+// Walking speeds in screen pixels per millisecond. Footsteps follow distance
+// walked, so the stride animation keeps pace with whatever speed is set here.
+const WALK_SPEED = .127;
+const DOG_SPEED = .155;
 
 function updateBrazos(elapsed, time) {
   if (!cabinetOpened && dogState === 'rest' && x < .4) dogState = 'follow';
@@ -57,20 +70,44 @@ function updateBrazos(elapsed, time) {
   }
   const distance = Math.hypot(dx, dy);
   const moving = dogState === 'follow' || dogState === 'lead';
+  let stepped = false;
   if (moving && distance) {
-    const [targetX, targetY] = studio.waypoint(dogX, dogY, dogX + dx / width, dogY + dy / height);
+    const [targetX, targetY] = studio.dogWaypoint(dogX, dogY, dogX + dx / width, dogY + dy / height);
     dx = (targetX - dogX) * width;
     dy = (targetY - dogY) * height;
     const legDistance = Math.hypot(dx, dy);
-    const step = Math.min(legDistance, elapsed * .115);
+    const step = Math.min(legDistance, elapsed * DOG_SPEED);
     if (legDistance > 0) {
-      dogX += dx / legDistance * step / width;
-      dogY += dy / legDistance * step / height;
+      // Only take a step that leaves his whole body clear; slide along an
+      // edge when one axis is blocked. If he is somehow inside something
+      // already, let him walk out.
+      const nextX = dogX + dx / legDistance * step / width;
+      const nextY = dogY + dy / legDistance * step / height;
+      const fits = (fx, fy) => !studio.dogWalkable(dogX, dogY) || studio.dogWalkable(fx, fy);
+      if (fits(nextX, nextY)) { dogX = nextX; dogY = nextY; }
+      else if (fits(nextX, dogY)) dogX = nextX;
+      else if (fits(dogX, nextY)) dogY = nextY;
     }
     dogDistance += step;
     if (Math.abs(dx) > 1) dogLeft = dx < 0;
+    stepped = step > .01;
   }
-  dogFrame = moving ? 1 + Math.floor(dogDistance / 7) % 2 : 0;
+  // If he can't get any closer, because you're somewhere he doesn't fit,
+  // treat that as arriving so he moves on instead of waiting forever.
+  dogStuckFor = moving && !stepped ? dogStuckFor + elapsed : 0;
+  if (dogStuckFor > 400) {
+    dogStuckFor = 0;
+    if (dogState === 'follow') {
+      dogState = 'attention';
+      attentionUntil = time + 850;
+      hint.textContent = 'Brazos is trying to get your attention.';
+    } else if (dogState === 'lead') {
+      dogState = 'waiting';
+      hint.textContent = 'Brazos is waiting by the treat cabinet.';
+    }
+  }
+  // Stand still, not walk on the spot, when he can't get any closer.
+  dogFrame = moving && stepped ? 1 + Math.floor(dogDistance / 7) % 2 : 0;
   drawScene();
 }
 
@@ -112,9 +149,16 @@ petButton.addEventListener('click', petBrazos);
 function withinPettingDistance() {
   return Math.hypot((x-dogX)*1672,(y-dogY)*941) <= 110;
 }
+// Brazos can be petted only when you walk up to him while he is settled,
+// not while he is trotting after you or heading for the treat cabinet.
+function canPet() {
+  return withinPettingDistance() && !['follow', 'lead'].includes(dogState);
+}
 function drawScene() {
   petButton.style.left = (dogX * 100) + '%';
   petButton.style.top = (dogY * 100) + '%';
+  // Out of reach, the button is gone, so it never covers other objects.
+  petButton.hidden = !canPet();
   studio.draw({ x, y, seated, sitStarted, knitting, phase, facing, dir, dogX, dogY, dogFrame, dogLeft,
     alert: !cabinetOpened && ['attention', 'lead', 'waiting'].includes(dogState) });
 }
@@ -139,7 +183,7 @@ function update() {
   if (previous !== nearby) {
     previous?.classList.remove('near');
     nearby?.classList.add('near');
-    hint.textContent = nearby ? 'Enter to open ' + nearby.textContent.trim() : 'Walk up to an object to interact.';
+    hint.textContent = nearby ? 'Enter to interact with ' + nearby.textContent.trim() : 'Walk up to an object to interact.';
   }
 }
 
@@ -179,6 +223,7 @@ function openStory(prop, page = 0) {
   document.querySelector('#speaker').textContent = entry.title;
   const story = document.querySelector('#story');
   story.textContent = entry.pages[page];
+  narrate(prop.dataset.story === 'chair' ? 'desk' : prop.dataset.story, page);
   if (prop.dataset.story === 'cake') {
     const heart = document.querySelector('#cake-heart');
     heart.style.left = x*100+'%';
@@ -201,6 +246,12 @@ function openStory(prop, page = 0) {
     link.textContent = label;
     link.href = url;
     choices.append(link);
+  }
+  if (prop.dataset.story === 'recorder') {
+    const toggle = document.createElement('button');
+    toggle.textContent = narrating ? 'Turn off narration' : 'Yes, read them to me';
+    toggle.onclick = () => { setNarration(!narrating); dialogue.close(); };
+    choices.append(toggle);
   }
   if (['desk','chair'].includes(prop.dataset.story)) {
     sitStarted = performance.now();
@@ -245,7 +296,7 @@ function frame(time) {
   const distance = Math.hypot(dx, dy);
   if (destination && arrived) openStory(destination);
   else if (distance && elapsed) {
-    const velocity = .094 + .036 * Math.sin((traveled % 12) / 12 * Math.PI);
+    const velocity = WALK_SPEED * (1 + .38 * Math.sin((traveled % 12) / 12 * Math.PI));
     const step = destination ? Math.min(distance, velocity * elapsed) : velocity * elapsed;
     movePlayer((px + dx / distance * step) / room.clientWidth,
       (py + dy / distance * step) / room.clientHeight);
@@ -292,7 +343,7 @@ function closestProp() {
 function interact() {
   if (seated || dialogue.open) return;
   const nearest = closestProp();
-  if (withinPettingDistance() && nearest.distance > Math.hypot((x-dogX)*1672,(y-dogY)*941)) petBrazos();
+  if (canPet() && nearest.distance > Math.hypot((x-dogX)*1672,(y-dogY)*941)) petBrazos();
   else if (nearest.distance < 105) openStory(nearest.prop);
   else walkTo(nearest.prop);
 }
@@ -393,3 +444,6 @@ function openVoice(agentId) {
 }
 
 updateBrazos(0, 0);
+
+// Stop reading when the story card closes.
+dialogue.addEventListener('close', () => narrator.pause());

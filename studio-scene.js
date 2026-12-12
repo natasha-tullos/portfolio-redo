@@ -191,7 +191,9 @@ const studio = (() => {
     cake: [1197,344,103,68,.771,.595],
     coffee: [379,420,56,56,.251,.666],
     basket: [1494,585,132,158,.913,.785],
-    door: [758,771,121,30,.49,.834]
+    door: [758,771,121,30,.49,.834],
+    // The little shelf with the microphone, above the knitting basket.
+    recorder: [1495,370,140,130,.92,.62]
   };
   for (const [id, [x,y,w,h]] of Object.entries(props)) {
     const button = document.querySelector('[data-story="'+id+'"]');
@@ -205,16 +207,42 @@ const studio = (() => {
     return !(x < .247 && y < .71);
   }
   const junctions = [[.49,.635],[.265,.635],[.265,.74],[.39,.635],[.56,.635],[.565,.784],[.756,.784],[.756,.623],[.565,.623],[.735,.605]];
-  function clearPath(x,y,gx,gy) {
+  // Brazos is about 140px long but anchored at one point between his paws.
+  // Testing both ends of his body keeps his head and tail out of the
+  // furniture and walls, not just his feet.
+  const DOG_REACH = 70 / W;
+  function dogWalkable(x,y) {
+    return walkable(x,y) && walkable(x-DOG_REACH,y) && walkable(x+DOG_REACH,y);
+  }
+  // Routes keep a little clearance so rounding never tips him into an edge.
+  const PAD_X = 12 / W;
+  const PAD_Y = 8 / H;
+  function dogRoomy(x,y) {
+    return dogWalkable(x,y) && dogWalkable(x-PAD_X,y) && dogWalkable(x+PAD_X,y) &&
+      dogWalkable(x,y-PAD_Y) && dogWalkable(x,y+PAD_Y);
+  }
+  // The closest spot where `ok` holds, searching outward in small rings.
+  function nearestOpen(x,y,ok) {
+    if (ok(x,y)) return [x,y];
+    for (let r=1;r<=60;r++) {
+      for (let a=0;a<24;a++) {
+        const nx = x+Math.cos(a/24*Math.PI*2)*r*4/W;
+        const ny = y+Math.sin(a/24*Math.PI*2)*r*4/H;
+        if (ok(nx,ny)) return [nx,ny];
+      }
+    }
+    return [x,y];
+  }
+  function clearPath(x,y,gx,gy,ok=walkable) {
     const steps = Math.ceil(Math.hypot(gx-x,gy-y)*250);
     for (let i=1;i<=steps;i++) {
-      if (!walkable(x+(gx-x)*i/steps,y+(gy-y)*i/steps)) return false;
+      if (!ok(x+(gx-x)*i/steps,y+(gy-y)*i/steps)) return false;
     }
     return true;
   }
-  function waypoint(x,y,gx,gy) {
-    if (clearPath(x,y,gx,gy)) return [gx,gy];
-    const nodes = [[x,y], ...junctions, [gx,gy]];
+  function waypoint(x,y,gx,gy,ok=walkable) {
+    if (clearPath(x,y,gx,gy,ok)) return [gx,gy];
+    const nodes = [[x,y], ...junctions.map(([jx,jy]) => nearestOpen(jx,jy,ok)), [gx,gy]];
     const costs = nodes.map(() => Infinity);
     const first = [];
     const visited = new Set();
@@ -230,7 +258,7 @@ const studio = (() => {
       const [ax,ay] = nodes[best];
       nodes.forEach(([bx,by],i) => {
         const cost = costs[best]+Math.hypot((ax-bx)*W,(ay-by)*H);
-        if (cost < costs[i] && clearPath(ax,ay,bx,by)) {
+        if (cost < costs[i] && clearPath(ax,ay,bx,by,ok)) {
           costs[i]=cost;
           first[i]=best===0 ? i : first[best];
         }
@@ -238,5 +266,56 @@ const studio = (() => {
     }
     return [x,y];
   }
-  return { draw, walkable, waypoint, approach: id => props[id].slice(4) };
+  // Brazos routes over a fine floor grid instead of the person's turn points,
+  // which are too tight for his body. Each cell is open if he fits there.
+  const grid = { x0: .12, y0: .57, cw: 1/150, ch: 1/220, cols: 128, rows: 64 };
+  const openCell = [];
+  for (let r=0;r<grid.rows;r++) for (let c=0;c<grid.cols;c++) {
+    openCell.push(dogRoomy(grid.x0+(c+.5)*grid.cw, grid.y0+(r+.5)*grid.ch));
+  }
+  const cellAt = (x,y) => {
+    const c = Math.min(grid.cols-1, Math.max(0, Math.floor((x-grid.x0)/grid.cw)));
+    const r = Math.min(grid.rows-1, Math.max(0, Math.floor((y-grid.y0)/grid.ch)));
+    return r*grid.cols+c;
+  };
+  const centre = i => [grid.x0+(i%grid.cols+.5)*grid.cw, grid.y0+(Math.floor(i/grid.cols)+.5)*grid.ch];
+  function gridPath(from,to) {
+    const previous = new Int32Array(openCell.length).fill(-1);
+    previous[from] = from;
+    const queue = [from];
+    for (let q=0;q<queue.length;q++) {
+      const i = queue[q];
+      if (i === to) break;
+      const c = i%grid.cols;
+      for (const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]) {
+        if (c+dc < 0 || c+dc >= grid.cols) continue;
+        const n = i+dr*grid.cols+dc;
+        if (n < 0 || n >= openCell.length || previous[n] !== -1 || !openCell[n]) continue;
+        previous[n] = i;
+        queue.push(n);
+      }
+    }
+    if (previous[to] === -1) return null;
+    const path = [to];
+    while (path[0] !== from) path.unshift(previous[path[0]]);
+    return path;
+  }
+  // Brazos's next step toward a goal: step out of anything he starts inside,
+  // aim for the nearest spot where his whole body fits, and head for the
+  // farthest point along the grid route he can reach in a straight line.
+  function dogWaypoint(x,y,gx,gy) {
+    if (!dogRoomy(x,y)) return nearestOpen(x,y,dogRoomy);
+    const [tx,ty] = nearestOpen(gx,gy,dogRoomy);
+    if (clearPath(x,y,tx,ty,dogRoomy)) return [tx,ty];
+    let to = cellAt(tx,ty);
+    if (!openCell[to]) to = cellAt(...nearestOpen(tx,ty,(cx,cy) => openCell[cellAt(cx,cy)]));
+    const path = gridPath(cellAt(x,y), to);
+    if (!path) return [x,y];
+    for (let k=path.length-1;k>0;k--) {
+      const [px,py] = k === path.length-1 ? [tx,ty] : centre(path[k]);
+      if (clearPath(x,y,px,py,dogRoomy)) return [px,py];
+    }
+    return centre(path[Math.min(1,path.length-1)]);
+  }
+  return { draw, walkable, waypoint, dogWaypoint, dogWalkable, approach: id => props[id].slice(4) };
 })();
