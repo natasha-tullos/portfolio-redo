@@ -1,53 +1,50 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Natasha Tullos · Frontend Engineer</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
-<link rel="stylesheet" href="explore.css"><script src="explore.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Natasha Tullos · Natasha's place</title>
+  <meta name="description" content="A playable portfolio about Natasha Tullos, a frontend-leaning full-stack engineer.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+  <link rel="stylesheet" href="room.css">
+  <script src="room.js" defer></script>
 </head>
 <body>
-<header><a href="./">Natasha Tullos</a><nav aria-label="Portfolio"><a href="#work">Work</a><a href="#about">About</a><a href="#interview">Interview</a><a href="https://www.linkedin.com/in/natasha-tullos/">LinkedIn</a></nav></header>
-<main>
-<section class="intro">
-<div>
-<p>Frontend engineer · Austin, TX</p>
-<h1>Hi, I’m <em>Natasha.</em></h1>
-<p>I build things in React and like being in the room when we’re still figuring out what to build. Tell me what the user was trying to do and I’ll probably have a few more questions.</p>
-<a href="#work">Read my work notes</a>
-</div>
-<aside class="margin-note"><img src="images/down_walking.gif" width="64" height="64" alt=""> <p>Yes, you can make the little character walk around.</p></aside>
-</section>
-<section aria-labelledby="explore-heading">
-<h2 id="explore-heading">Pick a little adventure</h2>
-<p id="controls-help">Select Explore to move your character with the arrow keys or WASD. Walk up to a sign and press Enter to open it. You can also select any sign directly.</p>
-<button id="start" type="button">Explore with the character</button>
-<div id="map" class="map" tabindex="0" role="group" aria-label="Walkable portfolio map" aria-describedby="controls-help">
-<a class="sign" href="#work">The workbench</a><a class="sign" href="#about">The campfire</a><a class="sign" href="#interview">The conversation nook</a>
-<img id="player" src="images/down_walking-0.png" alt="" width="48" height="48">
-</div>
-<div id="touch" hidden aria-label="Character controls">
-<button data-move="up" type="button">Up</button><button data-move="left" type="button">Left</button>
-<button data-move="down" type="button">Down</button><button data-move="right" type="button">Right</button>
-<button id="interact" type="button">Open nearby sign</button>
-</div>
-<p id="map-status" role="status">Choose a sign or explore with the character.</p>
-</section>
-<section id="work" tabindex="-1"><h2>The workbench</h2>
-<h3>The grid that needed to handle long labels</h3>
-<p>I tried tables, checked what our existing Flexbox approach could do, and landed on CSS Grid with MUI. The deciding detail was that we needed to truncate long values while giving people a way to read the whole thing. We capped the layout at three rows and three columns across the app.</p>
-<h3>The mocks that made me look twice</h3>
-<p>I fixed Jest mocks that weren’t doing what we thought they were, then worked on the move to Vitest. I like asking what would happen if we broke the behavior on purpose. Would the test fail for the reason we expect?</p>
-<a href="projects.html">More projects</a> · <a href="career.html">Experience</a>
-</section>
-<section id="about" tabindex="-1"><h2>The campfire</h2>
-<p>I like working with product and design while we can still try a small version of an idea. And if you ask me how I spend my spare time, there’s a decent chance you’ll hear about where I put my archers after 300+ hours of Super Fantasy Kingdom. 😂</p>
-<p>I also bake bread, crochet, and have a cockapoo named Brazos who is absolutely my son.</p>
-</section>
-<section id="interview" tabindex="-1"><h2>The conversation nook</h2>
-<details><summary>What do you want to know before taking on a feature?</summary><p>Where did the feedback come from, and what was the person trying to do? That gives me and the PM something concrete to test together.</p></details>
-<div id="voice-guide" data-agent-id="" hidden><p>Talk to an AI guide about my public portfolio.</p><button type="button" id="voice-launch">Open ElevenLabs guide</button><p id="voice-status" role="status"></p></div>
-</section>
+<main class="game">
+  <header class="hud">
+    <div><h1>Natasha’s place</h1><p>Natasha Tullos · Frontend-leaning full-stack engineer</p></div>
+    <a href="https://www.linkedin.com/in/natasha-tullos/">Find me on LinkedIn</a>
+  </header>
+  <section class="room" id="room" tabindex="0" aria-label="Natasha’s playable portfolio" aria-describedby="help">
+    <div class="window" aria-hidden="true"></div>
+    <div class="rug" aria-hidden="true"></div>
+    <div class="plant" aria-hidden="true">🪴</div>
+    <div class="player" id="avatar" aria-hidden="true">
+      <div class="shadow"></div><div class="leg left"></div><div class="leg right"></div>
+      <div class="body"><div class="hair"></div><div class="face"></div><div class="sweater"></div></div>
+    </div>
+    <button class="prop desk" data-story="desk"><span aria-hidden="true">💻</span><strong>My desk</strong></button>
+    <button class="prop table" data-story="table"><span aria-hidden="true">🍪</span><strong>Kitchen table</strong></button>
+    <button class="prop shelf" data-story="shelf"><span aria-hidden="true">🧶</span><strong>Hobby shelf</strong></button>
+    <button class="prop door" data-story="door"><span aria-hidden="true">✉️</span><strong>Front door</strong></button>
+  </section>
+  <footer class="controls">
+    <p id="help">Walk with WASD or the arrow keys. Press Enter beside an object, or select it to walk there.</p>
+    <p id="hint" role="status">Try the desk first. I’ve got a CSS story for you.</p>
+    <div class="dpad" aria-label="On-screen controls">
+      <button type="button" data-key="ArrowLeft" aria-label="Walk left">←</button>
+      <button type="button" data-key="ArrowUp" aria-label="Walk up">↑</button>
+      <button type="button" data-key="ArrowDown" aria-label="Walk down">↓</button>
+      <button type="button" data-key="ArrowRight" aria-label="Walk right">→</button>
+      <button type="button" id="interact">Interact</button>
+    </div>
+  </footer>
+  <noscript><p>Enable JavaScript to play, or browse <a href="projects.html">my projects</a> and <a href="career.html">my experience</a>.</p></noscript>
 </main>
+<dialog id="dialogue" aria-labelledby="speaker">
+  <header><h2 id="speaker"></h2><form method="dialog"><button aria-label="Close story">×</button></form></header>
+  <p id="story"></p>
+  <div class="choices" id="choices"></div>
+</dialog>
 </body>
 </html>
