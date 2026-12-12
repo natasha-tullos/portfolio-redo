@@ -18,7 +18,8 @@
   </header>
   <section class="room" id="room" tabindex="0" aria-label="Natasha’s playable portfolio" aria-describedby="help">
     <canvas id="tiles" aria-hidden="true"></canvas>
-    <button class="prop desk" data-story="desk"><strong>My desk</strong></button>
+    <button class="prop desk" data-story="desk" data-agent-id=""><strong>My desk</strong></button>
+    <button class="prop chair" data-story="chair"><strong>Sit for an interview</strong></button>
     <button class="prop table" data-story="table"><strong>Kitchen table</strong></button>
     <button class="prop shelf" data-story="shelf"><strong>Hobby shelf</strong></button>
     <button class="prop door" data-story="door"><strong>Keepsake chest</strong></button>
@@ -44,6 +45,13 @@
   <p id="story"></p>
   <div class="choices" id="choices"></div>
 </dialog>
+<section id="interview" hidden aria-label="Desk interview">
+  <header><h2>Interview with Natasha</h2><button id="stand">Leave chair</button></header>
+  <p id="answer" aria-live="polite">Pull up a chair 😊 What would you like to ask me?</p>
+  <button data-question="grid">How did you choose CSS Grid at Celero?</button>
+  <button data-question="product">What helps you work with product?</button>
+  <button id="interview-voice">Talk with my AI voice</button>
+</section>
 <div id="voice-widget"></div>
 <p id="voice-feedback" class="voice-feedback" role="status"></p>
 </body>

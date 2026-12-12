@@ -43,7 +43,14 @@ const studio = (() => {
     ctx.drawImage(plate, 0, 0, W, H);
     if (!cast.naturalWidth) return;
     const stride = next.phase ? (1 - Math.cos(next.phase * Math.PI * 2)) / 2 : 0;
-    const person = () => actor(next.x, next.y, next.facing < 0, () => {
+    const person = () => actor(next.seated ? 333/W : next.x, next.seated ? 624/H : next.y, next.seated || next.facing < 0, () => {
+      if (next.seated) {
+        ctx.translate(-830,-595);
+        leg(backLeg,-.95);
+        leg(frontLeg,-.52);
+        piece(torso);
+        return;
+      }
       ctx.translate(-830, -595 - 3 * stride);
       leg(backLeg, -.68 * stride);
       leg(frontLeg, .68 * stride);
@@ -59,6 +66,7 @@ const studio = (() => {
   // Each object has a floor position where the visitor can approach it.
   const props = {
     desk: [58, 351, 420, 164, .27, .71],
+    chair: [269,493,127,162,.26,.72],
     shelf: [492, 202, 199, 367, .36, .65],
     table: [1029, 503, 164, 220, .73, .76],
     cabinet: [1172, 428, 73, 102, .735, .607],

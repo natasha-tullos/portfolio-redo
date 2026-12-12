@@ -103,9 +103,10 @@ let y = 595/941;
 let phase = 0;
 let facing = 1;
 let dir = 'down';
+let seated = false;
 
 function drawScene() {
-  studio.draw({ x, y, phase, facing, dir, dogX, dogY, dogFrame, dogLeft,
+  studio.draw({ x, y, seated, phase, facing, dir, dogX, dogY, dogFrame, dogLeft,
     alert: !cabinetOpened && ['attention', 'lead', 'waiting'].includes(dogState) });
 }
 let traveled = 0;
@@ -139,13 +140,20 @@ function update() {
 }
 
 function movePlayer(nextX, nextY) {
-  if (studio.walkable(nextX, y)) x = nextX;
+  if (studio.walkable(nextX, y) && Math.abs(nextX - x) > 1e-7) {
+    facing = Math.sign(nextX - x);
+    x = nextX;
+  }
   if (studio.walkable(x, nextY)) y = nextY;
 }
 
 function openStory(prop, page = 0) {
   keys.clear();
   destination = undefined;
+  if (prop.dataset.story === 'chair') {
+    beginInterview();
+    return;
+  }
   if (prop === cabinet) {
     cabinetOpened = true;
     if (dogState !== 'rest') dogState = 'waiting';
@@ -155,7 +163,7 @@ function openStory(prop, page = 0) {
   document.querySelector('#speaker').textContent = entry.title;
   const story = document.querySelector('#story');
   story.textContent = entry.pages[page];
-  if (prop.dataset.story === 'recorder' && !prop.dataset.agentId.trim()) {
+  if (prop.dataset.story === 'recorder' && !agentId()) {
     story.textContent = 'The audio guide is still being set up. In the meantime, the desk and kitchen table have stories you can read.';
   }
   choices.replaceChildren();
@@ -172,12 +180,18 @@ function openStory(prop, page = 0) {
     link.href = url;
     choices.append(link);
   }
-  if (prop.dataset.agentId?.trim()) {
+  if (prop.dataset.story === 'desk') {
+    const sit = document.createElement('button');
+    sit.textContent = 'Sit down for an interview';
+    sit.onclick = () => { dialogue.close(); walkTo(room.querySelector('[data-story="chair"]')); };
+    choices.prepend(sit);
+  }
+  if (prop.dataset.story === 'recorder' && agentId()) {
     const launch = document.createElement('button');
     launch.textContent = 'Open the AI voice guide';
     launch.addEventListener('click', () => {
       dialogue.close();
-      openVoice(prop.dataset.agentId.trim());
+      openVoice(agentId());
     });
     choices.append(launch);
   }
@@ -216,7 +230,7 @@ function frame(time) {
     const motion = Math.hypot(x * room.clientWidth - px, y * room.clientHeight - py);
     traveled += motion;
     phase = motion ? (traveled % 24) / 24 : 0;
-    if (Math.abs(dx) > 2) facing = Math.sign(dx);
+
     if (motion) dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
     update();
   }
@@ -235,6 +249,7 @@ function wake() {
 }
 
 function walkTo(prop) {
+  if (seated) leaveInterview();
   room.focus({ preventScroll: true });
   keys.clear();
   destination = prop;
@@ -242,7 +257,7 @@ function walkTo(prop) {
 }
 
 room.addEventListener('keydown', event => {
-  if (event.target !== room) return;
+  if (seated || event.target !== room) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (Object.hasOwn(directions, key)) {
     event.preventDefault();
@@ -259,7 +274,7 @@ props.forEach(prop => prop.addEventListener('click', () => walkTo(prop)));
 document.querySelector('#interact').addEventListener('click', () => { if (nearby) openStory(nearby); });
 document.querySelectorAll('[data-key]').forEach(button => {
   button.addEventListener('pointerdown', event => {
-    if (event.button !== 0) return;
+    if (seated || event.button !== 0) return;
     button.focus();
     button.setPointerCapture(event.pointerId);
     destination = undefined;
@@ -270,13 +285,44 @@ document.querySelectorAll('[data-key]').forEach(button => {
     button.addEventListener(name, event => keys.delete(event.pointerId));
   }
   button.addEventListener('click', event => {
-    if (event.detail !== 0) return;
+    if (seated || event.detail !== 0) return;
     const [dx, dy] = directions[button.dataset.key];
     movePlayer(x + dx * 12 / room.clientWidth, y + dy * 12 / room.clientHeight);
     update();
     wake();
   });
 });
+function agentId() {
+  return room.querySelector('[data-story="desk"]').dataset.agentId.trim() || room.querySelector('[data-story="recorder"]').dataset.agentId.trim();
+}
+const interview = document.querySelector('#interview');
+const answer = document.querySelector('#answer');
+function beginInterview() {
+  seated = true;
+  keys.clear();
+  phase = 0;
+  interview.hidden = false;
+  answer.textContent = 'Pull up a chair 😊 What would you like to ask me?';
+  document.querySelector('#stand').focus();
+  drawScene();
+}
+function leaveInterview() {
+  seated = false;
+  interview.hidden = true;
+  document.querySelector('#voice-widget').replaceChildren();
+  document.querySelector('#voice-feedback').textContent = '';
+  room.focus({preventScroll:true});
+  update();
+}
+document.querySelector('#stand').onclick = leaveInterview;
+interview.addEventListener('keydown', event => { if (event.key === 'Escape') leaveInterview(); });
+interview.querySelectorAll('[data-question]').forEach(button => {
+  button.onclick = () => { answer.textContent = button.dataset.question === 'grid' ? stories.desk.pages[0] : stories.table.pages[0]; };
+});
+document.querySelector('#interview-voice').onclick = () => {
+  if (agentId()) openVoice(agentId());
+  else answer.textContent = 'My AI voice interview is still being set up. You can ask either question here in the meantime.';
+};
 dialogue.addEventListener('close', () => room.focus({ preventScroll: true }));
 update();
 

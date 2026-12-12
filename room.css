@@ -50,3 +50,7 @@ dialog::backdrop{background:#2b163880}
 .hud h1{font-family:Caveat,cursive}
 dialog{color:#46253b;background:#ffe6bf;border:4px double #693952;border-radius:8px;box-shadow:0 0 0 3px #f0cda3}
 dialog::backdrop{background:#35102b40}
+#interview{position:fixed;z-index:5;bottom:1rem;left:50%;transform:translateX(-50%);width:min(90vw,40rem);max-height:40vh;overflow:auto;background:#ffe6bf;color:#46253b;padding:.7rem 1rem;border:4px double #693952;border-radius:8px}
+#interview header{display:flex;align-items:center;justify-content:space-between}
+#interview h2{font:700 1.5rem Caveat,cursive;margin:0}
+#interview button{color:#46253b;background:#fff1d8;border:1px solid #986883;padding:.25rem .55rem;margin:.12rem}
