@@ -192,17 +192,20 @@ function frame(time) {
   }
   const px = x * room.clientWidth;
   const py = y * room.clientHeight;
+  let arrived = false;
   if (destination) {
     const box = bounds(destination);
     const width = room.clientWidth;
     const height = room.clientHeight;
-    const [targetX, targetY] = studio.waypoint(x, y, (box.left + box.right) / 2 / width,
-      Math.min(.89, box.bottom / height + .045));
+    const goalX = (box.left + box.right) / 2 / width;
+    const goalY = Math.min(.89, box.bottom / height + .045);
+    const [targetX, targetY] = studio.waypoint(x, y, goalX, goalY);
+    arrived = Math.hypot(goalX * width - px, goalY * height - py) < 4;
     dx = targetX * width - px;
     dy = targetY * height - py;
   }
   const distance = Math.hypot(dx, dy);
-  if (destination && distance < 5) openStory(destination);
+  if (destination && arrived) openStory(destination);
   else if (distance && elapsed) {
     const velocity = .094 + .036 * Math.sin((traveled % 12) / 12 * Math.PI);
     const step = destination ? Math.min(distance, velocity * elapsed) : velocity * elapsed;
