@@ -11,15 +11,15 @@ const studio = (() => {
   cast.src = 'images/studio/studio-cast.png';
   plate.src = 'images/studio/illustrated-room.png';
 
-  const vertical = {};
-  for (const dir of ['up','down']) {
-    vertical[dir] = Array.from({length:4}, (_,i) => {
-      const frame = new Image();
-      frame.onload = refresh;
-      frame.src = 'images/studio/natasha-'+dir+'-'+i+'.png';
-      return frame;
-    });
+  function sceneImage(name) {
+    const image = new Image();
+    image.onload = refresh;
+    image.src = 'images/studio/' + name + '.png';
+    return image;
   }
+  const vertical = {down:sceneImage('walk-front'), up:sceneImage('walk-back')};
+  const matchingChair = sceneImage('dining-chair');
+
   // Polygons trace the original art. Anchors sit at the character's feet.
   const torso = new Path2D('M775 473 L775 461 784 455 781 440 782 430 792 419 805 418 812 426 832 425 846 431 851 428 862 435 868 446 865 456 859 457 857 473 853 475 858 483 849 490 844 490 847 499 855 512 856 523 863 528 864 535 857 540 851 537 849 542 813 544 805 541 799 547 790 546 784 540 788 529 808 498 801 493 792 499 791 493 784 495 787 484 779 485 784 474 Z');
   const nearArm = new Path2D('M812 496 Q820 489 828 501 Q830 509 820 520 L806 539 799 547 790 546 784 540 788 529 Z');
@@ -62,26 +62,7 @@ const studio = (() => {
     ctx.restore();
   }
   function secondChair() {
-    ctx.save();
-    // The reference chair is partly hidden under the table. Complete its
-    // exposed cushion and underframe before layering the carved back.
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#51352f';
-    ctx.fillStyle = '#ae704f';
-    for (const leg of ['M1193 629h8l3 57h-7z','M1221 642h9l-2 57h-7z','M1250 621h7l-2 57h-7z']) {
-      const shape = new Path2D(leg);
-      ctx.fill(shape); ctx.stroke(shape);
-    }
-    const rail = new Path2D('M1192 622l46 -13 26 13 -42 25 -30 -12z');
-    ctx.fill(rail);ctx.stroke(rail);
-    const cushion = new Path2D('M1191 617l47 -13 26 12 -42 22 -31 -12z');
-    ctx.fillStyle='#929779';ctx.fill(cushion);ctx.stroke(cushion);
-    ctx.translate(2248,-1);
-    ctx.scale(-1,1);
-    ctx.clip(diningChair);
-    ctx.drawImage(plate,0,0,W,H);
-    ctx.restore();
+    if (matchingChair.naturalWidth) ctx.drawImage(matchingChair,1185,529,110,175);
   }
   function knittingProject() {
     ctx.save();
@@ -112,7 +93,7 @@ const studio = (() => {
     ctx.fillStyle = '#eac283'; ctx.fillRect(845,784,14,4);
     if (!cast.naturalWidth) return;
     const stride = next.phase ? (1 - Math.cos(next.phase * Math.PI * 2)) / 2 : 0;
-    const person = () => actor(next.knitting ? 1250/W : next.seated ? 333/W : next.x, next.knitting ? 696/H : next.seated ? 624/H : next.y, next.knitting || next.seated || next.facing < 0, () => {
+    const person = () => actor(next.knitting ? 1250/W : next.seated ? 333/W : next.x, next.knitting ? 696/H : next.seated ? 624/H : next.y, next.knitting || next.seated || (!vertical[next.dir] && next.facing < 0), () => {
       if (next.seated || next.knitting) {
         ctx.translate(-830,-595);
         joint(backLeg,-.95);
@@ -131,14 +112,18 @@ const studio = (() => {
         }
         return;
       }
-      if (next.x >= .45 && next.x <= .53 && vertical[next.dir]) {
-        const frame = vertical[next.dir][Math.floor(next.phase*4)%4];
-        if (frame.naturalWidth) {
-          const w = Math.round(174*frame.naturalWidth/frame.naturalHeight);
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(frame,-w/2,-174,w,174);
-          return;
-        }
+      const portrait = vertical[next.dir];
+      if (portrait?.naturalWidth) {
+        const w = portrait.width;
+        const h = portrait.height;
+        const waist = 116;
+        const lift = Math.round(2 * stride);
+        ctx.drawImage(portrait,0,0,w,waist,-w/2,-h-lift,w,waist);
+        ctx.save();
+        if (next.phase >= .5) ctx.scale(-1,1);
+        ctx.drawImage(portrait,0,waist,w,h-waist,-w/2,waist-h-lift,w,h-waist+lift);
+        ctx.restore();
+        return;
       }
       ctx.translate(-830, -595 - 3 * stride);
       joint(backLeg, -.68 * stride);
