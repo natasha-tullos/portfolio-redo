@@ -1,4 +1,5 @@
 const stories = {
+  book: { title: 'On my desk', pages: ["Ah, I'm still reading Clean Architecture by Martin Fowler"] },
   cabinet: { title: 'Treat cabinet', pages: ['Brazos... is asking for snacks from the treat cabinet again.'] },
   recorder: {
     title: 'Audio guide',
@@ -110,7 +111,6 @@ let petTimer;
 function petBrazos() {
   petButton.classList.remove('petted');
   void petButton.offsetWidth;
-  petButton.classList.toggle('faces-right', !dogLeft);
   petButton.classList.add('petted');
   hint.textContent = 'Brazos leans in for another ear scratch 😊';
   clearTimeout(petTimer);

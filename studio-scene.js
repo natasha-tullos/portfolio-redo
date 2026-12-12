@@ -95,6 +95,7 @@ const studio = (() => {
   // Each object has a floor position where the visitor can approach it.
   const props = {
     desk: [58, 351, 420, 164, .27, .71],
+    book: [108,474,90,64,.151,.725],
     chair: [269,493,127,162,.26,.72],
     shelf: [492, 202, 199, 367, .36, .65],
     table: [1029, 503, 164, 220, .756, .76],
