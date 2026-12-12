@@ -18,6 +18,7 @@ const studio = (() => {
     return image;
   }
   const vertical = {down:sceneImage('walk-front'), up:sceneImage('walk-back')};
+  const seatedKnitter = sceneImage('knitting-seated');
   const matchingChair = sceneImage('dining-chair');
 
   // Polygons trace the original art. Anchors sit at the character's feet.
@@ -62,7 +63,7 @@ const studio = (() => {
     ctx.restore();
   }
   function secondChair() {
-    if (matchingChair.naturalWidth) ctx.drawImage(matchingChair,1185,529,110,175);
+    if (matchingChair.naturalWidth) ctx.drawImage(matchingChair,1178,514,132,194);
   }
   function knittingProject() {
     ctx.save();
@@ -81,6 +82,8 @@ const studio = (() => {
     ctx.fillStyle='#c98eae';ctx.fill(tee);ctx.stroke(tee);
     ctx.strokeStyle='#9b658e';
     ctx.stroke(new Path2D('M1172 575q5 8 11 2 M1160 590l7 4 M1192 591l6 -3 M1180 601l2 3 1 -4 M1185 608l2 3 1 -4 M1194 619l3 2 0 -3 M1207 625l3 2 1 -3'));
+    ctx.strokeStyle='#915778';
+    ctx.stroke(new Path2D('M1228 632 Q1215 628 1197 610 Q1184 594 1180 571 L1184 557'));
     ctx.restore();
   }
   function draw(next) {
@@ -93,23 +96,12 @@ const studio = (() => {
     ctx.fillStyle = '#eac283'; ctx.fillRect(845,784,14,4);
     if (!cast.naturalWidth) return;
     const stride = next.phase ? (1 - Math.cos(next.phase * Math.PI * 2)) / 2 : 0;
-    const person = () => actor(next.knitting ? 1250/W : next.seated ? 333/W : next.x, next.knitting ? 696/H : next.seated ? 624/H : next.y, next.knitting || next.seated || (!vertical[next.dir] && next.facing < 0), () => {
-      if (next.seated || next.knitting) {
+    const person = () => actor(next.seated ? 333/W : next.x, next.seated ? 624/H : next.y, next.seated || (!vertical[next.dir] && next.facing < 0), () => {
+      if (next.seated) {
         ctx.translate(-830,-595);
         joint(backLeg,-.95);
         joint(frontLeg,-.52);
         piece(torso);
-        if (next.knitting) {
-          const stitch = Math.sin(performance.now()/175);
-
-          ctx.strokeStyle = '#704a36';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(835,540); ctx.lineTo(863,514+stitch*6);
-          ctx.moveTo(855,540); ctx.lineTo(837,513-stitch*6);
-          ctx.stroke();
-          joint(nearArm, -1.05+.08*stitch,818,501);
-        }
         return;
       }
       const portrait = vertical[next.dir];
@@ -140,8 +132,30 @@ const studio = (() => {
       piece(dog);
       if (next.alert) ctx.drawImage(cast, 1269, 465, 38, 38, 1269, 465, 38, 38);
     });
-    const layers = [[next.knitting ? .765 : next.y, person], [next.dogY, pet], [.753, secondChair], [.77, diningLayer]];
-    if (next.knitting) layers.push([.771, knittingProject]);
+    const layers = [[next.dogY, pet], [.77, diningLayer]];
+    if (next.knitting && seatedKnitter.naturalWidth) {
+      layers.push([.772, () => {
+        // Anchor the shoes and chair. Move only the hands and needles
+        // through a short stitch, tapering motion to zero at both seams.
+        ctx.save();
+        ctx.translate(1098,396);
+        ctx.scale(1.1,1.1);
+        const beat = Math.sin(performance.now()/235);
+        const w = seatedKnitter.width;
+        const h = seatedKnitter.height;
+        const wristEdge = 108;
+        ctx.drawImage(seatedKnitter,wristEdge,0,w-wristEdge,h,wristEdge,0,w-wristEdge,h);
+        for (let row=0;row<h;row+=2) {
+          const influence = Math.max(0,1-Math.abs(row-139)/28);
+          const shift = beat*2.7*influence;
+          ctx.drawImage(seatedKnitter,0,row,wristEdge,2,shift,row,wristEdge-shift,2);
+        }
+        ctx.restore();
+      }]);
+      layers.push([.773, knittingProject]);
+    } else {
+      layers.push([next.y,person],[.753,secondChair]);
+    }
     layers.sort(([a],[b]) => a-b).forEach(([,paint]) => paint());
   }
   // Each object has a floor position where the visitor can approach it.
