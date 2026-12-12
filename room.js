@@ -105,7 +105,21 @@ let facing = 1;
 let dir = 'down';
 let seated = false;
 
+const petButton = document.querySelector('#pet-brazos');
+let petTimer;
+function petBrazos() {
+  petButton.classList.add('petted');
+  hint.textContent = 'Brazos leans in for another ear scratch 😊';
+  clearTimeout(petTimer);
+  petTimer = setTimeout(() => petButton.classList.remove('petted'), 1600);
+}
+petButton.addEventListener('click', petBrazos);
+function withinPettingDistance() {
+  return Math.hypot((x-dogX)*1672,(y-dogY)*941) <= 110;
+}
 function drawScene() {
+  petButton.style.left = (dogX * 100) + '%';
+  petButton.style.top = (dogY * 100) + '%';
   studio.draw({ x, y, seated, phase, facing, dir, dogX, dogY, dogFrame, dogLeft,
     alert: !cabinetOpened && ['attention', 'lead', 'waiting'].includes(dogState) });
 }
@@ -264,7 +278,8 @@ room.addEventListener('keydown', event => {
     destination = undefined;
     keys.set(event.code, directions[key]);
     wake();
-  } else if (key === 'Enter' && nearby) openStory(nearby);
+  } else if (key === 'Enter' && withinPettingDistance() && (!nearby || nearby !== cabinet)) petBrazos();
+  else if (key === 'Enter' && nearby) openStory(nearby);
 });
 window.addEventListener('keyup', event => keys.delete(event.code));
 window.addEventListener('blur', () => keys.clear());

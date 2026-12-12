@@ -54,3 +54,7 @@ dialog::backdrop{background:#35102b40}
 #interview header{display:flex;align-items:center;justify-content:space-between}
 #interview h2{font:700 1.5rem Caveat,cursive;margin:0}
 #interview button{color:#46253b;background:#fff1d8;border:1px solid #986883;padding:.25rem .55rem;margin:.12rem}
+#pet-brazos{width:8.4%;height:15.6%;transform:translate(-50%,-100%);z-index:2;cursor:pointer}
+#pet-brazos.petted::after{content:"♥";position:absolute;top:-15%;left:44%;color:#d45c87;text-shadow:1px 2px #532842;font-size:clamp(18px,3vw,38px);pointer-events:none;animation:pet-heart .8s ease-out 2}
+@keyframes pet-heart{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-65%)}}
+@media(prefers-reduced-motion:reduce){#pet-brazos.petted::after{animation:none}}
