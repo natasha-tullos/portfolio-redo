@@ -31,7 +31,7 @@ $(document).ready(function() {
             playerX = 100;
             playerY = 100;
         }
-        
+
         player.css({
             'left': `${playerX}px`,
             'top': `${playerY}px`,
@@ -56,10 +56,10 @@ $(document).ready(function() {
     function scrollToSection(sectionId) {
         const section = $(`#${sectionId}`);
         const sectionLeft = section.offset().left;
-        
+
         playerX = sectionLeft - $(window).width() / 2 + section.width() / 2;
         playerY = Math.min(Math.max(30, playerY), $(window).height() - 60);
-        
+
         updatePlayerPosition();
     }
 
@@ -71,7 +71,7 @@ $(document).ready(function() {
             const y = Math.random() * (gameArea.height() - 200); // Ensure platforms are not too low
             const width = Math.random() * 80 + 100; // Width of the platform
             const height = 10; // Fixed height for platforms
-    
+
             platform.css({
                 left: x + 'px',
                 top: y + 'px',
@@ -79,7 +79,7 @@ $(document).ready(function() {
                 height: height + 'px',
                 backgroundColor: '#08605F' // Color of the platform
             });
-    
+
             gameArea.append(platform);
             obstacles.push({
                 element: platform, // Store the DOM element reference
@@ -90,7 +90,7 @@ $(document).ready(function() {
             });
         }
     }
-    
+
     function checkCollision() {
         let isLanding = false; // Flag to check if landing on a platform
         for (const obstacle of obstacles) {
@@ -100,14 +100,14 @@ $(document).ready(function() {
                 right: playerX + 40, // Assuming player width is 40
                 bottom: playerY + 60 // Assuming player height is 60
             };
-    
+
             const obstacleRect = {
                 left: obstacle.x,
                 top: obstacle.y,
                 right: obstacle.x + obstacle.width,
                 bottom: obstacle.y + obstacle.height
             };
-    
+
             // Check for collision
             if (
                 playerRect.right > obstacleRect.left &&
@@ -158,20 +158,20 @@ $(document).ready(function() {
         player.attr('src', player.data('face-left')); // Set to left walking GIF
         facingRight = false; // Update facing direction
     }
-    
+
     function moveRight() {
         playerX = Math.min(gameArea.width() - 40, playerX + step);
         player.attr('src', player.data('face-right')); // Set to right walking GIF
         facingRight = true; // Update facing direction
     }
-    
+
     function moveUp() {
         if (playerY > 0) { // Prevent moving above the game area
             playerY -= step; // Move up
             player.attr('src', player.data('face-up')); // Set to up walking GIF
         }
     }
-    
+
     function moveDown() {
         if (playerY < gameArea.height() - 60) { // Prevent moving below the game area
             playerY += step; // Move down
@@ -197,18 +197,18 @@ $(document).ready(function() {
         switch(e.which) {
             case 37: movingLeft = false; break;
             case 38:
-                playerY = Math.max(0, playerY - step); 
-                movingUp = false; 
+                playerY = Math.max(0, playerY - step);
+                movingUp = false;
             break;
             case 39: movingRight = false; break;
-            case 40: 
+            case 40:
                 playerY = Math.min(gameArea.height() - 60, playerY + step);
-                movingDown = false; 
+                movingDown = false;
             break;
             default: return;
         }
-        checkForLinks(); 
-        checkForTestimonials(); 
+        checkForLinks();
+        checkForTestimonials();
         checkForCareerItems();
         checkForProjects();
     });
@@ -265,7 +265,7 @@ function resizeGameArea() {
             width: $(window).width() * numSections,
             height: $(window).height()
         });
-        
+
         projectilesContainer.empty();
         arrowsContainer.empty();
 
@@ -288,10 +288,10 @@ function resizeGameArea() {
             right: playerX + 50, // Adjust for character width
             bottom: playerY + 50 // Adjust for character height
         };
-    
+
         $('.nav-link').each(function() {
             const linkRect = this.getBoundingClientRect();
-    
+
             // Check if the player is within the bounds of the link
             if (
                 playerRect.right > linkRect.left &&
@@ -313,11 +313,11 @@ function resizeGameArea() {
             right: playerX + player.width(),
             bottom: playerY + player.height()
         };
-    
+
         // Check each navigation link
         $('.nav-link').each(function() {
             const linkRect = this.getBoundingClientRect();
-    
+
             // Check if the player is within the bounds of the link
             if (
                 playerRect.right > linkRect.left &&
@@ -325,7 +325,7 @@ function resizeGameArea() {
                 playerRect.bottom > linkRect.top &&
                 playerRect.top < linkRect.bottom
             ) {
-                $(this).addClass('active'); 
+                $(this).addClass('active');
                 // Navigate to the link's href
                 window.location.href = $(this).attr('href');
             }
@@ -339,10 +339,10 @@ function resizeGameArea() {
             right: playerX + 50, // Adjust for character width
             bottom: playerY + 50 // Adjust for character height
         };
-    
+
         $('.testimonial-item').each(function() {
             const itemRect = this.getBoundingClientRect();
-    
+
             // Check if the player is within the bounds of the testimonial item
             if (
                 playerRect.right > itemRect.left &&
@@ -365,10 +365,10 @@ function resizeGameArea() {
             right: playerX + 50, // Adjust for character width
             bottom: playerY + 50 // Adjust for character height
         };
-    
+
         $('.project-item').each(function() {
             const itemRect = this.getBoundingClientRect();
-    
+
             // Check if the player is within the bounds of the project item
             if (
                 playerRect.right > itemRect.left &&
@@ -391,10 +391,10 @@ function resizeGameArea() {
             right: playerX + 50, // Adjust for character width
             bottom: playerY + 50 // Adjust for character height
         };
-    
+
         $('.career-item').each(function() {
             const itemRect = this.getBoundingClientRect();
-    
+
             // Check if the player is within the bounds of the career item
             if (
                 playerRect.right > itemRect.left &&

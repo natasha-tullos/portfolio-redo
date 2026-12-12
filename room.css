@@ -1,0 +1,75 @@
+:root{
+  color-scheme:dark;
+  --void:#2b1638;
+  --line:#3a1a40;
+  --cream:#f8eab4;
+  --muted:#c9b7d6;
+  --wine:#8b2a4a;
+  --link:#0b45ff;
+  --pixel:"Pixelify Sans",ui-monospace,monospace
+}
+*{box-sizing:border-box}
+/* Pixelify Sans draws "fi" as one glyph that reads as "A"; the font shorthand would re-enable it per element. */
+*,*::before{font-variant-ligatures:none !important}
+body{margin:0;background:var(--void);color:var(--cream);font:1rem/1.5 var(--pixel)}
+button,a{font:inherit}
+a{color:var(--cream);text-underline-offset:.2em}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+.game{width:min(100% - 1.5rem,960px);margin:1rem auto}
+.hud,.controls,dialog header{display:flex;align-items:center;justify-content:space-between;gap:.55rem 1rem;flex-wrap:wrap}
+.hud{margin-bottom:.75rem}
+.hud h1{font:600 clamp(1.8rem,5vw,2.6rem)/1 var(--pixel);margin:0;letter-spacing:.02em}
+.hud p,.controls p{margin:.25rem 0;color:var(--muted)}
+.room{position:relative;aspect-ratio:5/3;background:var(--void);isolation:isolate}
+#tiles{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
+.prop{position:absolute;display:grid;place-items:end center;background:transparent;border:0;padding:0;touch-action:manipulation}
+.prop strong{
+  position:absolute;bottom:0;left:50%;translate:-50% 85%;pointer-events:none;
+  white-space:nowrap;opacity:0;padding:.2rem .75rem;border-radius:1rem;
+  background:#fff0dc;color:#503441;box-shadow:0 2px 6px #48243b30;
+  font:500 .94rem/1.45 "DM Sans","Trebuchet MS",sans-serif;
+  transition:opacity .14s ease-out
+}
+.prop:is(:hover,:focus-visible,.near){outline:none;z-index:1}
+.prop:is(:hover,:focus-visible,.near) strong{opacity:1}
+.prop:focus-visible strong{text-decoration:underline;text-underline-offset:.18em}
+@media(prefers-reduced-motion:reduce){.prop strong{transition:none}}
+.controls{padding-top:.55rem}
+.dpad,.choices{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;align-items:center}
+.dpad button{background:var(--line);color:var(--cream);border:3px solid var(--cream);padding:.3rem .65rem;touch-action:none}
+dialog{
+  width:min(40rem,calc(100% - 2rem));max-height:75svh;overflow:auto;margin:auto auto 5vh;
+  padding:1rem 1.4rem 1.2rem;color:#503441;background:#fff0dc;
+  border:1px solid #c6a18f;border-radius:1rem;box-shadow:0 .45rem 1.5rem #35102b33;
+  font:1.06rem/1.55 "DM Sans","Trebuchet MS",sans-serif
+}
+dialog h2{margin:0;font:700 1.7rem/1.2 Caveat,"Snell Roundhand",Georgia,serif;color:#70435a}
+dialog header button{background:none;border:0;color:#70435a;font-size:1.6rem;line-height:1;padding:.2rem}
+dialog p{margin:.5rem 0 .8rem}
+.choices a,.choices button{color:#713851;text-decoration:underline;text-underline-offset:.2em}
+.choices button{background:none;border:0;padding:0}
+dialog :focus-visible{outline:2px solid #805268}
+.voice-feedback:empty{display:none}
+.voice-feedback{position:fixed;bottom:1rem;left:1rem;max-width:22rem;padding:.65rem;background:#fff;color:#000;border:4px solid #000;z-index:4}
+@media (min-width:664px) and (max-width:983px){.game{width:640px}}
+@media (min-width:344px) and (max-width:663px){.game{width:320px}}
+
+.game{width:min(96%,1450px);margin:.5rem auto}
+.room{aspect-ratio:1672/941;background:#401331}
+#tiles{image-rendering:auto}
+.hud h1{font-family:Caveat,cursive}
+dialog::backdrop{background:#35102b40}
+#interview{position:fixed;z-index:5;bottom:1rem;left:50%;transform:translateX(-50%);width:min(90vw,40rem);max-height:40vh;overflow:auto;background:#ffe6bf;color:#46253b;padding:.7rem 1rem;border:4px double #693952;border-radius:8px}
+#interview header{display:flex;align-items:center;justify-content:space-between}
+#interview h2{font:700 1.5rem Caveat,cursive;margin:0}
+#interview button{color:#46253b;background:#fff1d8;border:1px solid #986883;padding:.25rem .55rem;margin:.12rem}
+#pet-brazos[hidden]{display:none}
+#pet-brazos{width:8.4%;height:15.6%;transform:translate(-50%,-100%);z-index:2;cursor:pointer}
+#pet-brazos.petted::after{content:"♥";position:absolute;top:-15%;left:44%;color:#d45c87;text-shadow:1px 2px #532842;font-size:clamp(18px,3vw,38px);pointer-events:none;animation:pet-heart .8s ease-out 2}
+@keyframes pet-heart{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-65%)}}
+@media(prefers-reduced-motion:reduce){#pet-brazos.petted::after{animation:none}}
+
+#knit-exit{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);background:#fff0dc;color:#503441;border:1px solid #c6a18f;border-radius:1rem;padding:.3rem .8rem;font:1rem Georgia,serif}
+
+#cake-heart{position:absolute;color:#dd6381;text-shadow:1px 2px #63314a;font-size:clamp(20px,3vw,42px);pointer-events:none}

@@ -13,7 +13,7 @@ body, html {
     overflow: hidden;
     font-family: 'Poppins', sans-serif;
     color: var(--color-cream);
-    background-image: url('./images/background_image.png'); 
+    background-image: url('./images/background_image.png');
     background-size: contain;
     background-position: center;
 
@@ -21,8 +21,8 @@ body, html {
 
 header {
     position: fixed;
-    display: flex; 
-    justify-content: space-between; 
+    display: flex;
+    justify-content: space-between;
     align-items: center;
     top: 20px;
     left: 20px;
@@ -33,30 +33,30 @@ header {
 }
 
 .nav-links {
-    list-style: none; 
-    padding: 0; 
+    list-style: none;
+    padding: 0;
     margin: 0;
-    display: flex; 
+    display: flex;
 }
 
 .nav-links li {
-    margin-left: 20px; 
+    margin-left: 20px;
 }
 
 .nav-links a {
-    text-decoration: none; 
-    color: var(--color-cream); 
-    font-size: 16px; 
+    text-decoration: none;
+    color: var(--color-cream);
+    font-size: 16px;
 }
 
 .nav-links a:hover,
 .nav-links a.active {
-    color: var(--color-dark-teal); 
+    color: var(--color-dark-teal);
     transition: color 0.3s;
 }
 
 #logo {
-    width: 200px; 
+    width: 200px;
     height: auto;
     display: block;
 }
@@ -76,7 +76,7 @@ header {
     left: 0;
     width: 300%;
     height: 300%;
-    background-image: url('./images/background_image.png'); 
+    background-image: url('./images/background_image.png');
     background-size: contain;
     background-position: center;
 }
@@ -91,7 +91,7 @@ header {
     display: flex;
     align-items: center;
     justify-content: center;
-    
+
 }
 
 #content-area * {
@@ -128,25 +128,25 @@ section {
     padding: 20px;
     box-sizing: border-box;
     align-self: center;
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    justify-content: center; 
-    margin: 0 auto; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
 }
 
 #contact, #projects, #skills, #about {
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    justify-content: center; 
-    max-width: 600px; 
-    width: 60%; 
-    margin: 50px auto; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 600px;
+    width: 60%;
+    margin: 50px auto;
     padding: 20px;
-    border-radius: 10px; 
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5); 
-    text-align: center; 
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    text-align: center;
 }
 
 /* Remove margin from the last section to avoid extra space */
@@ -211,70 +211,70 @@ li {
 }
 
 .career-item ul {
-    list-style-type: disc; 
-    padding-left: 20px; 
-    margin: 10px 0; 
-    text-align: left; 
+    list-style-type: disc;
+    padding-left: 20px;
+    margin: 10px 0;
+    text-align: left;
     flex-direction: column;
 }
 
 .testimonial-container, .project-container, .career-container {
-    max-height: 300px; 
-    overflow-y: auto; 
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
+    max-height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .testimonial-item, .project-item, .career-item  {
-    margin: 15px 0; 
-    padding: 15px; 
-    border: 1px solid #ccc; 
-    border-radius: 5px; 
-    width: 100%; 
-    max-width: 600px; 
+    margin: 15px 0;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 100%;
+    max-width: 600px;
     flex-direction: column;
 }
 
 label {
-    margin: 10px 0 5px; 
+    margin: 10px 0 5px;
 }
 
 input, textarea {
-    width: 100%; 
-    padding: 10px; 
+    width: 100%;
+    padding: 10px;
     margin-bottom: 15px;
-    border: 1px solid #ccc; 
-    border-radius: 5px; 
+    border: 1px solid #ccc;
+    border-radius: 5px;
 }
 
 button {
-    padding: 10px 15px; 
-    background-color: var(--color-sage); 
-    color: white; 
-    border: none; 
-    border-radius: 5px; 
-    cursor: pointer; 
+    padding: 10px 15px;
+    background-color: var(--color-sage);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
 }
 
 button:hover {
-    background-color: var(--color-sage); 
+    background-color: var(--color-sage);
 }
 
 .social-links a {
-    margin: 0 10px; 
-    font-size: 24px; 
-    color: var(--color-cream); 
-    text-decoration: none; 
-    transition: color 0.3s; 
+    margin: 0 10px;
+    font-size: 24px;
+    color: var(--color-cream);
+    text-decoration: none;
+    transition: color 0.3s;
 }
 
 .social-links a:hover {
-    color: var(--color-dark-teal); 
+    color: var(--color-dark-teal);
 }
 
 .social-links a:nth-child(2):hover {
-    color: var(--color-dark-teal); 
+    color: var(--color-dark-teal);
 }
 
 footer {
@@ -328,10 +328,10 @@ footer {
     border: none;
     border-radius: 5px;
     touch-action: manipulation;
-    display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    justify-content: center; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 /* Base styles for the hamburger menu */
@@ -351,29 +351,29 @@ footer {
     }
 
     .nav-links {
-        display: none; 
-        flex-direction: column; 
-        align-items: center; 
-        width: 100%; 
-        background-color: var(--color-mauve); 
-        position: absolute; 
-        top: 60px; 
-        left: 80px; 
-        z-index: 1000; 
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        background-color: var(--color-mauve);
+        position: absolute;
+        top: 60px;
+        left: 80px;
+        z-index: 1000;
     }
 
     .nav-links.active {
-        display: flex; 
+        display: flex;
     }
 
     .nav-links li {
-        margin: 10px 0; 
+        margin: 10px 0;
     }
 
     .nav-links a {
-        color: var(--color-cream); 
-        text-decoration: none; 
-        font-weight: bold; 
+        color: var(--color-cream);
+        text-decoration: none;
+        font-weight: bold;
     }
 
     main {
@@ -423,9 +423,9 @@ footer {
     }
 
     #career, #skills {
-        padding: 10px; 
-        max-height: 400px; 
-        overflow-y: auto; 
+        padding: 10px;
+        max-height: 400px;
+        overflow-y: auto;
     }
 
     #home, #about, #skills, #projects, #contact {
@@ -434,9 +434,9 @@ footer {
     }
 
     #contact {
-        padding: 10px; 
-        max-height: 600px; 
-        overflow-y: auto; 
+        padding: 10px;
+        max-height: 600px;
+        overflow-y: auto;
     }
 
     footer {

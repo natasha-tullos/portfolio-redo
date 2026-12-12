@@ -1,76 +1,64 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Natasha Tullos' Portfolio</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700&display=swap">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> <!-- Font Awesome -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="./script.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Natasha Tullos · Interactive portfolio</title>
+  <meta name="description" content="A playable portfolio about Natasha Tullos, a frontend-leaning full-stack engineer.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;family=DM+Sans:wght@400;500;700&amp;family=Pixelify+Sans:wght@400;600&amp;display=swap">
+  <link rel="stylesheet" href="room.css">
+  <script src="studio-scene.js" defer></script>
+  <script src="stories.js" defer></script>
+  <script src="room.js" defer></script>
 </head>
 <body>
-    <header>
-        <div class="logo">
-            <img src="./images/logo.png" alt="Portfolio Logo" id="logo">
-        </div>
-        <nav>
-            <div class="hamburger" id="hamburger">
-                &#9776; <!-- Hamburger icon -->
-            </div>
-            <ul class="nav-links" id="nav-links">
-                <li><a href="index.html" class="nav-link">Home</a></li>
-                <li><a href="about.html" class="nav-link" id="about-link">About</a></li>
-                <li><a href="career.html" class="nav-link" id="career-link">Career</a></li>
-                <li><a href="skills.html" class="nav-link" id="skills-link">Skills</a></li>
-                <li><a href="projects.html" class="nav-link">Projects</a></li>
-                <li><a href="testimonials.html" class="nav-link">Testimonials</a></li>
-                <li><a href="contact.html" class="nav-link">Contact</a></li>
-            </ul>
-        </nav>
-    </header>
-    <div id="game-container">
-        <div id="game-area">
-            <img id="player" 
-            src="./images/down_walking.gif" 
-            alt="Player character facing right" 
-            data-face-right="./images/right_walking.gif" 
-            data-face-left="./images/left_walking.gif"
-            data-face-up="./images/up_walking.gif" 
-            data-face-down="./images/down_walking.gif">
-        </div>
-        <div id="content-area">
-            <main>
-                <section id="intro">
-                    <h1>Hello, I'm Natasha</h1>
-                    <p id="intro-text">Use the arrow keys to move the character around to explore my portfolio!
-                        You can navigate to pages by moving the character to the link and pressing enter.
-                    </p>
-                </section>
-        </main>
-        <footer>
-            <p>© 2024 Natasha Tullos. All rights reserved.</p>
-            <div class="social-links">
-                <a href="https://www.linkedin.com/in/natasha-tullos/" target="_blank" rel="noopener noreferrer">
-                    <i class="fab fa-linkedin"></i>
-                </a>
-                <a href="https://github.com/natasha-tullos" target="_blank" rel="noopener noreferrer">
-                    <i class="fab fa-github"></i>
-                </a>
-            </div>
-        </footer>
+<main class="game">
+  <header class="hud">
+    <div><h1>Natasha Tullos</h1><p>Frontend-leaning full-stack engineer</p></div>
+    <a href="https://www.linkedin.com/in/natasha-tullos/">Find me on LinkedIn</a>
+  </header>
+  <section class="room" id="room" tabindex="0" aria-label="Natasha’s playable portfolio" aria-describedby="help">
+    <canvas id="tiles" aria-hidden="true"></canvas>
+    <button id="pet-brazos" class="prop" aria-label="Pet Brazos"><strong>Pet Brazos</strong></button>
+    <button class="prop desk" data-story="desk" data-agent-id="agent_4301m9npgc72fcgsqqw72wtvpa4q"><strong>Computer</strong></button>
+    <button class="prop chair" data-story="chair"><strong>Sit for an interview</strong></button>
+    <button class="prop basket" data-story="basket"><strong>Knitting basket</strong></button>
+    <button class="prop book" data-story="book"><strong>Read the book</strong></button>
+    <button class="prop chest" data-story="chest"><strong>Keepsake chest</strong></button>
+    <button class="prop plant" data-story="plant"><strong>Jalapeño plant</strong></button>
+    <button class="prop cake" data-story="cake"><strong>Cheesecake</strong></button>
+    <button class="prop coffee" data-story="coffee"><strong>Coffee cup</strong></button>
+    <span id="cake-heart" aria-hidden="true" hidden>♥</span>
+    <button class="prop shelf" data-story="shelf"><strong>Hobby shelf</strong></button>
+    <button class="prop recorder" data-story="recorder"><strong>Recording shelf</strong></button>
+    <button class="prop door" data-story="door"><strong>Front door</strong></button>
+    <button class="prop cabinet" data-story="cabinet"><strong>Treat cabinet</strong></button>
+
+    <button id="knit-exit" hidden>Press Enter to put down your knitting</button>
+  </section>
+  <footer class="controls">
+    <p id="help">Walk with WASD or the arrow keys. Press Enter beside an object, or select it to walk there.</p>
+    <p id="hint" role="status">Follow the runner to the front door to find my contact details.</p>
+    <div class="dpad" aria-label="On-screen controls">
+      <button type="button" data-key="ArrowLeft" aria-label="Walk left">←</button>
+      <button type="button" data-key="ArrowUp" aria-label="Walk up">↑</button>
+      <button type="button" data-key="ArrowDown" aria-label="Walk down">↓</button>
+      <button type="button" data-key="ArrowRight" aria-label="Walk right">→</button>
+      <button type="button" id="interact">Interact</button>
     </div>
-    <div id="mobile-controls">
-        <div class="control-row">
-            <button id="left-btn">←</button>
-            <div class="vertical-controls">
-                <button id="up-btn">↑</button>
-                <button id="down-btn">↓</button>
-            </div>
-            <button id="right-btn">→</button>
-        </div>
-    </div>
-    </div>
+  </footer>
+  <noscript><p>Enable JavaScript to play, or browse <a href="projects.html">my projects</a> and <a href="career.html">my experience</a>.</p></noscript>
+</main>
+<dialog id="dialogue" aria-labelledby="speaker">
+  <header><h2 id="speaker"></h2><form method="dialog"><button aria-label="Close story">×</button></form></header>
+  <p id="story"></p>
+  <div class="choices" id="choices"></div>
+</dialog>
+<section id="interview" hidden aria-label="Desk interview">
+  <header><h2>Interview with Natasha</h2><button id="stand">Leave chair</button></header>
+  <p id="answer" aria-live="polite">Pull up a chair 😊 What would you like to ask me?</p>
+</section>
+<div id="voice-widget"></div>
+<p id="voice-feedback" class="voice-feedback" role="status"></p>
 </body>
 </html>
