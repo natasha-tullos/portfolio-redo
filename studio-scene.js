@@ -63,10 +63,43 @@ const studio = (() => {
   }
   function secondChair() {
     ctx.save();
-    ctx.translate(2271,-1);
+    // The reference chair is partly hidden under the table. Complete its
+    // exposed cushion and underframe before layering the carved back.
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#51352f';
+    ctx.fillStyle = '#ae704f';
+    for (const leg of ['M1193 629h8l3 57h-7z','M1221 642h9l-2 57h-7z','M1250 621h7l-2 57h-7z']) {
+      const shape = new Path2D(leg);
+      ctx.fill(shape); ctx.stroke(shape);
+    }
+    const rail = new Path2D('M1192 622l46 -13 26 13 -42 25 -30 -12z');
+    ctx.fill(rail);ctx.stroke(rail);
+    const cushion = new Path2D('M1191 617l47 -13 26 12 -42 22 -31 -12z');
+    ctx.fillStyle='#929779';ctx.fill(cushion);ctx.stroke(cushion);
+    ctx.translate(2248,-1);
     ctx.scale(-1,1);
     ctx.clip(diningChair);
     ctx.drawImage(plate,0,0,W,H);
+    ctx.restore();
+  }
+  function knittingProject() {
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#7a4874';
+    // The working yarn feeds from the ball into the live edge at the needles.
+    ctx.stroke(new Path2D('M1144 592 C1144 612 1155 615 1160 607 S1176 596 1186 609 Q1202 630 1230 633'));
+    ctx.fillStyle = '#b880a9';
+    ctx.beginPath();ctx.ellipse(1139,590,13,11,-.3,0,Math.PI*2);
+    ctx.fill();ctx.stroke();
+    ctx.stroke(new Path2D('M1129 585q8 1 16 12 M1133 581q10 3 16 12 M1128 591q8 -1 14 -10 M1130 596q7 -1 12 -6'));
+    // A little tee drapes over the table edge, with the unfinished hem
+    // gathered toward the seated character.
+    const tee = new Path2D('M1163 577l9 -5q5 6 10 2l11 6 8 12 -8 5 -6 -6 3 16q7 11 19 15l20 6 -2 6 -24 -5q-16 -4 -25 -16l-10 -20 -3 7 -10 -6z');
+    ctx.fillStyle='#c98eae';ctx.fill(tee);ctx.stroke(tee);
+    ctx.strokeStyle='#9b658e';
+    ctx.stroke(new Path2D('M1172 575q5 8 11 2 M1160 590l7 4 M1192 591l6 -3 M1180 601l2 3 1 -4 M1185 608l2 3 1 -4 M1194 619l3 2 0 -3 M1207 625l3 2 1 -3'));
     ctx.restore();
   }
   function draw(next) {
@@ -79,7 +112,7 @@ const studio = (() => {
     ctx.fillStyle = '#eac283'; ctx.fillRect(845,784,14,4);
     if (!cast.naturalWidth) return;
     const stride = next.phase ? (1 - Math.cos(next.phase * Math.PI * 2)) / 2 : 0;
-    const person = () => actor(next.knitting ? 1273/W : next.seated ? 333/W : next.x, next.knitting ? 696/H : next.seated ? 624/H : next.y, next.knitting || next.seated || next.facing < 0, () => {
+    const person = () => actor(next.knitting ? 1250/W : next.seated ? 333/W : next.x, next.knitting ? 696/H : next.seated ? 624/H : next.y, next.knitting || next.seated || next.facing < 0, () => {
       if (next.seated || next.knitting) {
         ctx.translate(-830,-595);
         joint(backLeg,-.95);
@@ -87,8 +120,7 @@ const studio = (() => {
         piece(torso);
         if (next.knitting) {
           const stitch = Math.sin(performance.now()/175);
-          ctx.fillStyle = '#ad789e';
-          ctx.fillRect(832,532,29,16);
+
           ctx.strokeStyle = '#704a36';
           ctx.lineWidth = 3;
           ctx.beginPath();
@@ -124,6 +156,7 @@ const studio = (() => {
       if (next.alert) ctx.drawImage(cast, 1269, 465, 38, 38, 1269, 465, 38, 38);
     });
     const layers = [[next.knitting ? .765 : next.y, person], [next.dogY, pet], [.753, secondChair], [.77, diningLayer]];
+    if (next.knitting) layers.push([.771, knittingProject]);
     layers.sort(([a],[b]) => a-b).forEach(([,paint]) => paint());
   }
   // Each object has a floor position where the visitor can approach it.
