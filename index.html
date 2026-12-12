@@ -3,23 +3,27 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Natasha Tullos · Frontend Engineer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
 <link rel="stylesheet" href="explore.css"><script src="explore.js" defer></script>
 </head>
 <body>
 <header><a href="./">Natasha Tullos</a><nav aria-label="Portfolio"><a href="#work">Work</a><a href="#about">About</a><a href="#interview">Interview</a><a href="https://www.linkedin.com/in/natasha-tullos/">LinkedIn</a></nav></header>
 <main>
 <section class="intro">
+<div>
 <p>Frontend engineer · Austin, TX</p>
-<h1>Hi, I’m Natasha.</h1>
+<h1>Hi, I’m <em>Natasha.</em></h1>
 <p>I build things in React and like being in the room when we’re still figuring out what to build. Tell me what the user was trying to do and I’ll probably have a few more questions.</p>
-<a href="#work">See my work</a>
+<a href="#work">Read my work notes</a>
+</div>
+<aside class="margin-note"><img src="images/down_walking.gif" width="64" height="64" alt=""> <p>Yes, you can make the little character walk around.</p></aside>
 </section>
 <section aria-labelledby="explore-heading">
-<h2 id="explore-heading">Wander around a little</h2>
+<h2 id="explore-heading">Pick a little adventure</h2>
 <p id="controls-help">Select Explore to move your character with the arrow keys or WASD. Walk up to a sign and press Enter to open it. You can also select any sign directly.</p>
 <button id="start" type="button">Explore with the character</button>
 <div id="map" class="map" tabindex="0" role="group" aria-label="Walkable portfolio map" aria-describedby="controls-help">
-<a class="sign" href="#work">Workshop</a><a class="sign" href="#about">Campfire</a><a class="sign" href="#interview">Interview booth</a>
+<a class="sign" href="#work">The workbench</a><a class="sign" href="#about">The campfire</a><a class="sign" href="#interview">The conversation nook</a>
 <img id="player" src="images/down_walking.gif" alt="" width="48" height="48">
 </div>
 <div id="touch" hidden aria-label="Character controls">
@@ -29,18 +33,18 @@
 </div>
 <p id="map-status" role="status">Choose a sign or explore with the character.</p>
 </section>
-<section id="work" tabindex="-1"><h2>Workshop</h2>
+<section id="work" tabindex="-1"><h2>The workbench</h2>
 <h3>The grid that needed to handle long labels</h3>
 <p>I tried tables, checked what our existing Flexbox approach could do, and landed on CSS Grid with MUI. The deciding detail was that we needed to truncate long values while giving people a way to read the whole thing. We capped the layout at three rows and three columns across the app.</p>
 <h3>The mocks that made me look twice</h3>
 <p>I fixed Jest mocks that weren’t doing what we thought they were, then worked on the move to Vitest. I like asking what would happen if we broke the behavior on purpose. Would the test fail for the reason we expect?</p>
 <a href="projects.html">More projects</a> · <a href="career.html">Experience</a>
 </section>
-<section id="about" tabindex="-1"><h2>Campfire</h2>
+<section id="about" tabindex="-1"><h2>The campfire</h2>
 <p>I like working with product and design while we can still try a small version of an idea. And if you ask me how I spend my spare time, there’s a decent chance you’ll hear about where I put my archers after 300+ hours of Super Fantasy Kingdom. 😂</p>
 <p>I also bake bread, crochet, and have a cockapoo named Brazos who is absolutely my son.</p>
 </section>
-<section id="interview" tabindex="-1"><h2>Interview booth</h2>
+<section id="interview" tabindex="-1"><h2>The conversation nook</h2>
 <details><summary>What do you want to know before taking on a feature?</summary><p>Where did the feedback come from, and what was the person trying to do? That gives me and the PM something concrete to test together.</p></details>
 <div id="voice-guide" data-agent-id="" hidden><p>Talk to an AI guide about my public portfolio.</p><button type="button" id="voice-launch">Open ElevenLabs guide</button><p id="voice-status" role="status"></p></div>
 </section>

@@ -19,3 +19,38 @@ button,.sign{font:inherit;background:#254a37;color:white;padding:.45rem .75rem;b
 #player{position:absolute;left:50%;top:85%;transform:translate(-50%,-50%);object-fit:contain;image-rendering:pixelated;pointer-events:none}
 #touch:not([hidden]){display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.75rem}
 :focus-visible{outline:3px solid #723859;outline-offset:3px}
+:root{
+  --ink:#38273c;
+  --plum:#693957;
+  --paper:#fff8ed;
+  --rule:#d9c4d7;
+  --hand:"Caveat","Segoe Print","Bradley Hand",cursive
+}
+body{background:var(--paper);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif}
+header{align-items:center;border-color:var(--rule)}
+header>a{font:700 2rem/1 var(--hand);text-decoration:none}
+nav a{font-weight:700;text-decoration:none}
+nav a:hover{text-decoration:underline}
+a{color:var(--plum)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(10rem,13rem);align-items:center;gap:2rem;padding-block:clamp(2rem,7vw,5rem)}
+.intro>div>p:first-child{font-weight:700;color:var(--plum)}
+h1,h2,h3{font-family:var(--hand)}
+h1{font-size:clamp(3.6rem,10vw,7.6rem)}
+h1 em{color:var(--plum);font-style:normal}
+h2{font-size:clamp(2.4rem,6vw,4rem)}
+h3{font-size:2rem}
+section{border-color:var(--rule)}
+.margin-note{padding:1rem;background:#f4deeb;border:1px solid #ba90ac;border-radius:.5rem;transform:rotate(3deg);text-align:center}
+.margin-note img{image-rendering:pixelated;object-fit:contain}
+.margin-note p{margin:0;font:700 1.6rem/1.1 var(--hand)}
+button,.sign{background:var(--plum);border-radius:.6rem}
+.map{background-color:#dce5c6;background-image:radial-gradient(#aabd93 1px,transparent 1px);background-size:17px 17px;border-color:#789465;border-radius:1.2rem}
+.sign{font:700 clamp(1.1rem,3vw,1.6rem)/1.15 var(--hand);padding:.5rem .7rem}
+.sign:nth-child(2){background:#415a3c}
+#work h3{color:var(--plum)}
+#interview details{background:#f4deeb;padding:1rem;border-radius:.65rem}
+#interview summary{cursor:pointer;font-weight:700}
+@media(max-width:560px){
+  .intro{grid-template-columns:1fr;gap:1.25rem}
+  .margin-note{width:min(100%,14rem);transform:rotate(2deg);justify-self:center}
+}
