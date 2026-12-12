@@ -54,3 +54,10 @@ dialog p{line-height:1.65}
 .leg{background:#3e3d45;border-color:#624538}
 .voice-feedback:empty{display:none}
 .voice-feedback{position:fixed;bottom:1rem;left:1rem;max-width:22rem;padding:.65rem;background:#263a32;color:#fff3dd;z-index:4}
+.cabinet{right:20%;top:48%}
+.cabinet img{width:clamp(45px,8vw,86px);height:clamp(37px,6vw,65px)}
+.brazos{position:absolute;translate:-50% -100%;width:clamp(39px,6vw,64px);z-index:3;pointer-events:none}
+.brazos img{display:block;width:100%;image-rendering:pixelated}
+.brazos .faces-left{transform:scaleX(-1)}
+.brazos span:not([hidden]){position:absolute;bottom:91%;left:55%;padding:0 .35rem;color:#28232d;background:#ffdf9b;border:1px solid #28232d;font-weight:700}
+@media(max-width:480px){.cabinet{right:15%}}

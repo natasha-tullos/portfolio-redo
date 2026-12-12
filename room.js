@@ -21,6 +21,7 @@ for (const [id, file] of Object.entries(tileFiles)) {
 }
 
 const stories = {
+  cabinet: { title: 'Treat cabinet', pages: ['Brazos... is asking for snacks from the treat cabinet again.'] },
   recorder: {
     title: 'Audio guide',
     pages: ['This is where you can ask about the work in this room. The ElevenLabs guide uses a synthetic version of my voice, so it’s an AI conversation.']
@@ -37,7 +38,7 @@ const stories = {
     title: 'Kitchen table',
     pages: [
       'If a PM brings me in early, I like asking how they got the feedback. What did the customer actually say? What was going on when they asked? I’m way more useful once I know that part.',
-      'Sometimes we try a little version and find out it doesn’t make sense. I’m good with that. I’d rather give it a shot together if we can. Also, if there are cookies on the table, there’s a decent chance I put espresso in them 😂'
+      'Sometimes we try a little version and find out it doesn’t make sense. I’m good with that. I’d rather give it a shot together if we can. Also, there’s cheesecake on the table if you want a slice 👀'
     ]
   },
   shelf: {
@@ -61,6 +62,62 @@ const avatar = document.querySelector('#avatar');
 const hint = document.querySelector('#hint');
 const dialogue = document.querySelector('#dialogue');
 const choices = document.querySelector('#choices');
+const cabinet = room.querySelector('[data-story="cabinet"]');
+const brazos = document.querySelector('#brazos');
+const dogSprite = brazos.querySelector('img');
+const dogBubble = brazos.querySelector('span');
+const dogFrames = [0, 1, 2].map(index => 'images/studio/brazos-' + index + '.png');
+let dogX = .69;
+let dogY = .71;
+let dogDistance = 0;
+let dogFrame = 0;
+let dogState = 'rest';
+let attentionUntil = 0;
+let cabinetOpened = false;
+
+function updateBrazos(elapsed, time) {
+  if (!cabinetOpened && dogState === 'rest' && x < .4) dogState = 'follow';
+  if (dogState === 'attention' && time >= attentionUntil) dogState = 'lead';
+  const width = room.clientWidth;
+  const height = room.clientHeight;
+  let dx = 0;
+  let dy = 0;
+  if (dogState === 'follow') {
+    dx = (x - dogX) * width;
+    dy = (y - dogY) * height;
+    if (Math.hypot(dx, dy) < 38) {
+      dogState = 'attention';
+      attentionUntil = time + 850;
+      hint.textContent = 'Brazos is trying to get your attention.';
+      dogBubble.hidden = false;
+    }
+  } else if (dogState === 'lead') {
+    const box = bounds(cabinet);
+    dx = (box.left + box.right) / 2 - dogX * width;
+    dy = Math.min(height * .94, box.bottom + 10) - dogY * height;
+    if (Math.hypot(dx, dy) < 4) {
+      dogState = 'waiting';
+      hint.textContent = 'Brazos is waiting by the treat cabinet.';
+    }
+  }
+  const distance = Math.hypot(dx, dy);
+  const moving = dogState === 'follow' || dogState === 'lead';
+  if (moving && distance) {
+    const step = Math.min(distance, elapsed * .115);
+    dogX += dx / distance * step / width;
+    dogY += dy / distance * step / height;
+    dogDistance += step;
+    if (Math.abs(dx) > 1) dogSprite.classList.toggle('faces-left', dx < 0);
+  }
+  const nextFrame = moving ? 1 + Math.floor(dogDistance / 7) % 2 : 0;
+  if (nextFrame !== dogFrame) {
+    dogFrame = nextFrame;
+    dogSprite.src = dogFrames[dogFrame];
+  }
+  brazos.style.left = dogX * 100 + '%';
+  brazos.style.top = dogY * 100 + '%';
+}
+
 const props = [...room.querySelectorAll('[data-story]')];
 const keys = new Map();
 const directions = {
@@ -111,6 +168,12 @@ function pose(walking) {
 function openStory(prop, page = 0) {
   keys.clear();
   destination = undefined;
+  if (prop === cabinet) {
+    cabinetOpened = true;
+    dogBubble.hidden = true;
+    if (dogState !== 'rest') dogState = 'waiting';
+    updateBrazos(0, 0);
+  }
   const entry = stories[prop.dataset.story];
   document.querySelector('#speaker').textContent = entry.title;
   const story = document.querySelector('#story');
@@ -173,7 +236,8 @@ function frame(time) {
     y = nextY;
     update();
   }
-  if (destination || keys.size) animation = requestAnimationFrame(frame);
+  updateBrazos(elapsed, time);
+  if (destination || keys.size || ['follow', 'attention', 'lead'].includes(dogState)) animation = requestAnimationFrame(frame);
   else {
     animation = undefined;
     previousTime = undefined;
@@ -226,6 +290,7 @@ document.querySelectorAll('[data-key]').forEach(button => {
     x = Math.max(.025, Math.min(.975, x + dx * 12 / room.clientWidth));
     y = Math.max(.29, Math.min(.96, y + dy * 12 / room.clientHeight));
     update();
+    wake();
   });
 });
 dialogue.addEventListener('close', () => room.focus({ preventScroll: true }));
@@ -248,3 +313,5 @@ function openVoice(agentId) {
   });
   host.append(widget, script);
 }
+
+updateBrazos(0, 0);
