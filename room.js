@@ -1,10 +1,10 @@
 const stories = {
   book: { title: 'On my desk', pages: ["Ah, I'm still reading Clean Architecture by Robert C. Martin"] },
   cabinet: { title: 'Treat cabinet', pages: ['Brazos... is asking for snacks from the treat cabinet again.'] },
-  recorder: {
-    title: 'Audio guide',
-    pages: ['This is where you can ask about the work in this room. The ElevenLabs guide uses a synthetic version of my voice, so it’s an AI conversation.']
-  },
+  chest: { title: 'Keepsake chest', pages: ["I collect music boxes and have been since I was a young child. I also keep a flash drive an old manager gave me once that has videos on how to improve as an engineer that I've been very grateful for and go back to listen to. I have other hidden keepsakes here as well, like photos of my old classmates and I from my coding bootcamp days."] },
+  plant: { title: 'Jalapeño plant', pages: ["I hope I can keep the jalapeño plant that Joca gave me alive 😅"] },
+  cake: { title: 'Cheesecake', pages: ["I wonder what I should make next... ❤️"] },
+  coffee: { title: 'Coffee cup', pages: ["Gosh, I truly love Addison Coffee Roasters, I should order more coffee beans from them soon ❤️"] },
   desk: { title: 'Interview', pages: ["Would you like to interview my AI voice clone?"] },
   table: {
     title: 'Kitchen table',
@@ -154,7 +154,10 @@ function movePlayer(nextX, nextY) {
     facing = Math.sign(nextX - x);
     x = nextX;
   }
-  if (studio.walkable(x, nextY)) y = nextY;
+  if (studio.walkable(x, nextY) && nextY !== y) {
+    dir = nextY > y ? 'down' : 'up';
+    y = nextY;
+  }
 }
 
 function openStory(prop, page = 0) {
@@ -182,8 +185,14 @@ function openStory(prop, page = 0) {
   document.querySelector('#speaker').textContent = entry.title;
   const story = document.querySelector('#story');
   story.textContent = entry.pages[page];
-  if (prop.dataset.story === 'recorder' && !agentId()) {
-    story.textContent = 'The audio guide is still being set up. In the meantime, the shelf and kitchen table have stories you can read.';
+  if (prop.dataset.story === 'cake') {
+    const heart = document.querySelector('#cake-heart');
+    heart.style.left = x*100+'%';
+    heart.style.top = (y-.21)*100+'%';
+    heart.hidden = false;
+    heart.getAnimations().forEach(animation => animation.cancel());
+    const rise = heart.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-1.4em)'}],1800);
+    rise.onfinish = () => { heart.hidden = true; };
   }
   choices.replaceChildren();
   if (entry.pages.length > 1) {
@@ -200,6 +209,9 @@ function openStory(prop, page = 0) {
     choices.append(link);
   }
   if (['desk','chair'].includes(prop.dataset.story)) {
+    seated = true;
+    phase = 0;
+    drawScene();
     const sit = document.createElement('button');
     sit.textContent = 'Yes, start the interview';
     sit.onclick = () => { dialogue.close(); beginInterview(); };
@@ -208,15 +220,6 @@ function openStory(prop, page = 0) {
     cancel.onclick = () => dialogue.close();
     choices.append(cancel);
     choices.prepend(sit);
-  }
-  if (prop.dataset.story === 'recorder' && agentId()) {
-    const launch = document.createElement('button');
-    launch.textContent = 'Open the AI voice guide';
-    launch.addEventListener('click', () => {
-      dialogue.close();
-      openVoice(agentId());
-    });
-    choices.append(launch);
   }
   if (!dialogue.open) dialogue.showModal();
 }
@@ -237,7 +240,7 @@ function frame(time) {
 
     const width = room.clientWidth;
     const height = room.clientHeight;
-    const [goalX, goalY] = headingToSeat ? [.756,.745] : studio.approach(destination.dataset.story);
+    const [goalX, goalY] = headingToSeat ? [.777,.752] : studio.approach(destination.dataset.story);
     const [targetX, targetY] = studio.waypoint(x, y, goalX, goalY);
     arrived = Math.hypot(goalX * width - px, goalY * height - py) < 4;
     dx = targetX * width - px;
@@ -345,7 +348,7 @@ document.querySelectorAll('[data-key]').forEach(button => {
   });
 });
 function agentId() {
-  return room.querySelector('[data-story="desk"]').dataset.agentId.trim() || room.querySelector('[data-story="recorder"]').dataset.agentId.trim();
+  return room.querySelector('[data-story="desk"]').dataset.agentId.trim();
 }
 const interview = document.querySelector('#interview');
 const answer = document.querySelector('#answer');
@@ -369,7 +372,10 @@ function leaveInterview() {
 }
 document.querySelector('#stand').onclick = leaveInterview;
 interview.addEventListener('keydown', event => { if (event.key === 'Escape') leaveInterview(); });
-dialogue.addEventListener('close', () => room.focus({ preventScroll: true }));
+dialogue.addEventListener('close', () => {
+  if (seated && interview.hidden) leaveInterview();
+  else if (!seated) room.focus({preventScroll:true});
+});
 update();
 
 function openVoice(agentId) {
@@ -385,7 +391,7 @@ function openVoice(agentId) {
   script.addEventListener('load', () => { status.textContent = ''; });
   script.addEventListener('error', () => {
     host.replaceChildren();
-    status.textContent = 'The guide couldn’t load. Visit the recorder to try again.';
+    status.textContent = 'The guide couldn’t load. Visit the computer to try again.';
   });
   host.append(widget, script);
 }

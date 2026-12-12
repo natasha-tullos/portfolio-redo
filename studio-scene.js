@@ -11,6 +11,15 @@ const studio = (() => {
   cast.src = 'images/studio/studio-cast.png';
   plate.src = 'images/studio/illustrated-room.png';
 
+  const vertical = {};
+  for (const dir of ['up','down']) {
+    vertical[dir] = Array.from({length:4}, (_,i) => {
+      const frame = new Image();
+      frame.onload = refresh;
+      frame.src = 'images/studio/natasha-'+dir+'-'+i+'.png';
+      return frame;
+    });
+  }
   // Polygons trace the original art. Anchors sit at the character's feet.
   const torso = new Path2D('M775 473 L775 461 784 455 781 440 782 430 792 419 805 418 812 426 832 425 846 431 851 428 862 435 868 446 865 456 859 457 857 473 853 475 858 483 849 490 844 490 847 499 855 512 856 523 863 528 864 535 857 540 851 537 849 542 813 544 805 541 799 547 790 546 784 540 788 529 808 498 801 493 792 499 791 493 784 495 787 484 779 485 784 474 Z');
   const nearArm = new Path2D('M812 496 Q820 489 828 501 Q830 509 820 520 L806 539 799 547 790 546 784 540 788 529 Z');
@@ -54,7 +63,7 @@ const studio = (() => {
   }
   function secondChair() {
     ctx.save();
-    ctx.translate(2217,-9);
+    ctx.translate(2271,-1);
     ctx.scale(-1,1);
     ctx.clip(diningChair);
     ctx.drawImage(plate,0,0,W,H);
@@ -70,7 +79,7 @@ const studio = (() => {
     ctx.fillStyle = '#eac283'; ctx.fillRect(845,784,14,4);
     if (!cast.naturalWidth) return;
     const stride = next.phase ? (1 - Math.cos(next.phase * Math.PI * 2)) / 2 : 0;
-    const person = () => actor(next.knitting ? 1219/W : next.seated ? 333/W : next.x, next.knitting ? 688/H : next.seated ? 624/H : next.y, next.knitting || next.seated || next.facing < 0, () => {
+    const person = () => actor(next.knitting ? 1273/W : next.seated ? 333/W : next.x, next.knitting ? 696/H : next.seated ? 624/H : next.y, next.knitting || next.seated || next.facing < 0, () => {
       if (next.seated || next.knitting) {
         ctx.translate(-830,-595);
         joint(backLeg,-.95);
@@ -89,6 +98,15 @@ const studio = (() => {
           joint(nearArm, -1.05+.08*stitch,818,501);
         }
         return;
+      }
+      if (next.x >= .45 && next.x <= .53 && vertical[next.dir]) {
+        const frame = vertical[next.dir][Math.floor(next.phase*4)%4];
+        if (frame.naturalWidth) {
+          const w = Math.round(174*frame.naturalWidth/frame.naturalHeight);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(frame,-w/2,-174,w,174);
+          return;
+        }
       }
       ctx.translate(-830, -595 - 3 * stride);
       joint(backLeg, -.68 * stride);
@@ -110,13 +128,16 @@ const studio = (() => {
   }
   // Each object has a floor position where the visitor can approach it.
   const props = {
-    desk: [58, 351, 420, 164, .27, .71],
+    desk: [244, 350, 129, 134, .27, .71],
     book: [108,474,90,64,.151,.725],
     chair: [269,493,127,162,.26,.72],
     shelf: [492, 202, 199, 367, .36, .65],
     table: [1029, 503, 164, 220, .756, .76],
     cabinet: [1172, 428, 73, 102, .735, .607],
-    recorder: [1496, 371, 137, 202, .90, .65],
+    chest: [767,462,106,85,.49,.59],
+    plant: [25,553,150,199,.145,.784],
+    cake: [1197,344,103,68,.771,.595],
+    coffee: [379,420,56,56,.251,.666],
     basket: [1494,585,132,158,.913,.785],
     door: [758,771,121,30,.49,.834]
   };

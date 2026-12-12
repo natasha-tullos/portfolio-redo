@@ -70,3 +70,5 @@ dialog::backdrop{background:#35102b40}
 @media(prefers-reduced-motion:reduce){#pet-brazos.petted::after{animation:none}}
 
 #knit-exit{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);background:#fff0dc;color:#503441;border:1px solid #c6a18f;border-radius:1rem;padding:.3rem .8rem;font:1rem Georgia,serif}
+
+#cake-heart{position:absolute;color:#dd6381;text-shadow:1px 2px #63314a;font-size:clamp(20px,3vw,42px);pointer-events:none}
