@@ -7,13 +7,13 @@ const studio = (() => {
   const width = 320;
   const height = 192;
   const C = {
-    void: '#2b1638', line: '#3a1a40',
+    sage: '#788666', leaf: '#a4a77e', lilac: '#d6a9c8', sprig: '#ba8aac', void: '#401535', line: '#48243b',
     cream: '#f8eab4', creamShade: '#ecd697',
-    honey: '#e3a556', honeyShade: '#d6944a', seam: '#a9542f', shine: '#f6e1a0',
-    rust: '#b0603a', rustLight: '#c8773f',
+    honey: '#eab082', honeyShade: '#dfa177', seam: '#b97960', shine: '#f5d7a4',
+    rust: '#a45e46', rustLight: '#cc8960',
     wine: '#8b2a4a', wineDark: '#6c1f3b',
-    peri: '#6e6fc6', periLight: '#9d9ee3',
-    paper: '#fdf6d8', dogLine: '#1b0e22', fur: '#3b2d47', furLight: '#6a577a', muzzle: '#cdb69a'
+    peri: '#925f94', periLight: '#c892c6',
+    paper: '#fdf6d8', dogLine: '#1b0e22', fur: '#302930', furLight: '#50444b', muzzle: '#cdb69a'
   };
   const floorTop = 46;
   const rooms = [{ x: 16, w: 136 }, { x: 168, w: 136 }];
@@ -84,11 +84,11 @@ const studio = (() => {
       'LLLLLLLLLLLLLLLL',
       'LrrrrrrrrrrrrrrL',
       'LLLLLLLLLLLLLLLL'
-    ], { L: C.line, c: C.creamShade, p: C.peri, P: C.periLight, r: C.rustLight }, x, 20);
+    ], { L: C.line, c: C.creamShade, p: C.sage, P: C.leaf, r: C.rustLight }, x, 20);
   }
 
   function rug(x, y, w, h) {
-    box(x, y, w, h, C.wine, bg);
+    box(x, y, w, h, C.sage, bg);
     rect(C.cream, x + 3, y + 3, w - 6, 1, bg);
     rect(C.cream, x + 3, y + h - 4, w - 6, 1, bg);
     rect(C.cream, x + 3, y + 3, 1, h - 6, bg);
@@ -105,7 +105,15 @@ const studio = (() => {
     for (const { x, w } of rooms) rect(C.line, x - 2, 14, w + 4, 164, bg);
     rect(C.line, hall.x, hall.y - 2, hall.w, hall.h + 4, bg);
     for (const { x, w } of rooms) {
-      rect(C.cream, x, 16, w, floorTop - 16, bg);
+      rect(C.lilac, x, 16, w, floorTop - 16, bg);
+      for (let row = 0; row < 3; row++) {
+        for (let stem = x + 5 + (row % 2) * 4; stem < x + w - 2; stem += 10) {
+          const top = 18 + row * 8;
+          rect(C.sprig, stem, top, 1, 4, bg);
+          rect(C.sprig, stem - 1, top + 1, 1, 1, bg);
+          rect(C.sprig, stem + 1, top, 1, 1, bg);
+        }
+      }
       rect(C.creamShade, x, floorTop - 4, w, 3, bg);
       rect(C.line, x, floorTop - 1, w, 1, bg);
       planks(x, floorTop, w, 176 - floorTop);
@@ -117,45 +125,14 @@ const studio = (() => {
 
   // ---------- characters ----------
   const sprites = { down: [], up: [], left: [], right: [] };
-  function recolor(data) {
-    // The sweater was green; walk it onto the room's periwinkle so the
-    // character belongs to the same palette as everything around her.
-    for (let i = 0; i < data.length; i += 4) {
-      const [r, g, b, a] = [data[i], data[i + 1], data[i + 2], data[i + 3]];
-      if (a < 128 || !(g > r + 12 && g > b)) continue;
-      const lit = (r + g + b) / 3 > 140;
-      const hex = lit ? C.periLight : C.peri;
-      data[i] = parseInt(hex.slice(1, 3), 16);
-      data[i + 1] = parseInt(hex.slice(3, 5), 16);
-      data[i + 2] = parseInt(hex.slice(5, 7), 16);
-    }
-  }
   for (const dir of Object.keys(sprites)) {
     for (let f = 0; f < 4; f++) {
-      const image = new Image();
-      image.addEventListener('load', () => {
-        // Source art is exported at 10×; sample it back to one pixel per pixel.
-        const w = Math.floor(image.width / 10);
-        const h = Math.floor(image.height / 10);
-        const frame = document.createElement('canvas');
-        frame.width = w;
-        frame.height = h;
-        const g = frame.getContext('2d');
-        g.imageSmoothingEnabled = false;
-        g.drawImage(image, 0, 0, w * 10, h * 10, 0, 0, w, h);
-        const pixelsData = g.getImageData(0, 0, w, h);
-        recolor(pixelsData.data);
-        g.putImageData(pixelsData, 0, 0);
-        let minX = w, maxX = 0, maxY = 0;
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-          if (pixelsData.data[(y * w + x) * 4 + 3] > 128) {
-            minX = Math.min(minX, x); maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
-          }
-        }
-        sprites[dir][f] = { frame, ox: Math.round((minX + maxX + 1) / 2), oy: maxY + 1 };
+      const frame = new Image();
+      frame.onload = () => {
+        sprites[dir][f] = { frame, ox: Math.floor(frame.width / 2), oy: frame.height };
         if (state) draw(state);
-      });
-      image.src = 'images/' + dir + '_walking-' + f + '.png';
+      };
+      frame.src = 'images/studio/natasha-' + dir + '-' + f + '.png';
     }
   }
 
@@ -163,8 +140,8 @@ const studio = (() => {
     '............LLLL....',
     '...........LFfFfL...',
     '..LL......LfFffFfL..',
-    '.LFfL....LFfeffffmL.',
-    '.LfFL....LfFfffmmmnL',
+    '.LFfL....LFfmffffmL.',
+    '.LfFL....LffFfefmmnL',
     '..LfL....LFfFffmmmL.',
     '..LfLLLLLLfFfLLLLL..',
     '..LfFfFfFfLpppL.....',
@@ -177,7 +154,7 @@ const studio = (() => {
     ['..Lf...Lf.Lf...Lf...', '.Lf.....LfLf.....Lf.', '.LL.....LLLL.....LL.'],
     ['....LfLf....LfLf....', '....LfLf....LfLf....', '....LLLL....LLLL....']
   ];
-  const dogLegend = { L: C.dogLine, f: C.fur, F: C.furLight, m: C.muzzle, n: C.dogLine, e: C.dogLine, p: C.peri };
+  const dogLegend = { L: C.dogLine, f: C.fur, F: C.furLight, m: C.muzzle, n: C.dogLine, e: C.dogLine, p: '#6485ac' };
 
   function shadow(x, y, w) {
     rect(C.seam, x - w / 2 + 1, y - 1, w - 2, 1);
@@ -292,10 +269,10 @@ const studio = (() => {
 
   function cabinet(x, y) {
     rect(C.seam, x + 1, y + 31, 38, 1);
-    box(x, y + 6, 39, 26, C.rust);
+    box(x, y + 6, 39, 26, C.sage);
     box(x - 1, y + 4, 41, 4, C.rustLight);
     for (const top of [y + 9, y + 16, y + 23]) {
-      box(x + 3, top, 33, 7, C.rustLight);
+      box(x + 3, top, 33, 7, C.leaf);
       rect(C.line, x + 18, top + 3, 3, 1);
     }
     // a bone label on the top drawer
