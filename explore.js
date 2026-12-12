@@ -8,6 +8,32 @@ const shortcuts = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRi
 let x = 50;
 let y = 85;
 let nearby;
+let strideTime = 0;
+let displayedSprite = '';
+const frameDuration = 115;
+const strideDuration = frameDuration * 2;
+const sprites = Object.fromEntries(Object.keys(directions).map(direction => [
+  direction,
+  Array.from({ length: 4 }, (_, index) => {
+    const image = new Image();
+    image.src = 'images/' + direction + '_walking-' + index + '.png';
+    return image;
+  })
+]));
+
+function showPose(index) {
+  const source = sprites[facing][index].src;
+  if (displayedSprite === source) return;
+  displayedSprite = source;
+  player.src = source;
+}
+
+function stridePosition(milliseconds) {
+  const steps = milliseconds / strideDuration;
+  const phase = steps % 1;
+  return 22 * (Math.floor(steps) + phase - Math.sin(phase * 2 * Math.PI) / (2 * Math.PI));
+}
+
 let facing = 'down';
 let previousFrame;
 let frame;
@@ -31,10 +57,7 @@ function move(direction, distance) {
   y = Math.max(8, Math.min(92, y + vertical * distance / map.clientHeight * 100));
   player.style.left = x + '%';
   player.style.top = y + '%';
-  if (direction !== facing) {
-    facing = direction;
-    player.src = 'images/' + direction + '_walking.gif';
-  }
+  facing = direction;
   updateNearby();
 }
 
@@ -55,11 +78,16 @@ function walk(timestamp) {
   if (!held.size) {
     frame = undefined;
     previousFrame = undefined;
+    strideTime = 0;
+    showPose(0);
     return;
   }
   if (previousFrame !== undefined) {
     const elapsed = Math.min(timestamp - previousFrame, 32);
-    move([...held.values()].at(-1), elapsed * 0.17);
+    const distance = stridePosition(strideTime + elapsed) - stridePosition(strideTime);
+    strideTime += elapsed;
+    move([...held.values()].at(-1), distance);
+    showPose(Math.floor(strideTime / frameDuration) % 4);
   }
   previousFrame = timestamp;
   frame = requestAnimationFrame(walk);
@@ -75,6 +103,8 @@ function stopWalking() {
   if (frame !== undefined) cancelAnimationFrame(frame);
   frame = undefined;
   previousFrame = undefined;
+  strideTime = 0;
+  showPose(0);
 }
 
 map.addEventListener('keydown', event => {
@@ -99,14 +129,18 @@ controls.querySelectorAll('[data-move]').forEach(button => {
     if (event.button !== 0) return;
     button.focus({ preventScroll: true });
     button.setPointerCapture(event.pointerId);
-    move(button.dataset.move, 5);
+    move(button.dataset.move, 2);
+    showPose(1);
     beginWalking(event.pointerId, button.dataset.move);
   });
   for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     button.addEventListener(eventName, event => held.delete(event.pointerId));
   }
   button.addEventListener('click', event => {
-    if (event.detail === 0) move(button.dataset.move, 14);
+    if (event.detail === 0) {
+      move(button.dataset.move, 11);
+      showPose(0);
+    }
   });
 });
 document.querySelector('#interact').addEventListener('click', interact);
