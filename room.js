@@ -1,25 +1,3 @@
-const studioMap = [
-  'wwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwww',
-  '0120210201202102', '2010121202010121',
-  '1021202011021202', '0212010120212010',
-  '1201020121201020', '2010121022010121',
-  '0121202100121202', '1202010121202010'
-];
-const tileFiles = { w: 'wall', 0: 'oak-0', 1: 'oak-1', 2: 'oak-2' };
-const tileCanvas = document.querySelector('#tiles');
-const tileContext = tileCanvas.getContext('2d');
-tileCanvas.width = studioMap[0].length * 32;
-tileCanvas.height = studioMap.length * 32;
-for (const [id, file] of Object.entries(tileFiles)) {
-  const tile = new Image();
-  tile.addEventListener('load', () => {
-    studioMap.forEach((row, y) => [...row].forEach((cell, x) => {
-      if (cell === id) tileContext.drawImage(tile, x * 32, y * 32);
-    }));
-  });
-  tile.src = 'images/studio/' + file + '.png';
-}
-
 const stories = {
   cabinet: { title: 'Treat cabinet', pages: ['Brazos... is asking for snacks from the treat cabinet again.'] },
   recorder: {
@@ -58,15 +36,11 @@ const stories = {
 };
 
 const room = document.querySelector('#room');
-const avatar = document.querySelector('#avatar');
 const hint = document.querySelector('#hint');
 const dialogue = document.querySelector('#dialogue');
 const choices = document.querySelector('#choices');
 const cabinet = room.querySelector('[data-story="cabinet"]');
-const brazos = document.querySelector('#brazos');
-const dogSprite = brazos.querySelector('img');
-const dogBubble = brazos.querySelector('span');
-const dogFrames = [0, 1, 2].map(index => 'images/studio/brazos-' + index + '.png');
+let dogLeft = false;
 let dogX = .69;
 let dogY = .71;
 let dogDistance = 0;
@@ -89,7 +63,6 @@ function updateBrazos(elapsed, time) {
       dogState = 'attention';
       attentionUntil = time + 850;
       hint.textContent = 'Brazos is trying to get your attention.';
-      dogBubble.hidden = false;
     }
   } else if (dogState === 'lead') {
     const box = bounds(cabinet);
@@ -103,19 +76,20 @@ function updateBrazos(elapsed, time) {
   const distance = Math.hypot(dx, dy);
   const moving = dogState === 'follow' || dogState === 'lead';
   if (moving && distance) {
-    const step = Math.min(distance, elapsed * .115);
-    dogX += dx / distance * step / width;
-    dogY += dy / distance * step / height;
+    const [targetX, targetY] = studio.waypoint(dogX, dogY, dogX + dx / width, dogY + dy / height);
+    dx = (targetX - dogX) * width;
+    dy = (targetY - dogY) * height;
+    const legDistance = Math.hypot(dx, dy);
+    const step = Math.min(legDistance, elapsed * .115);
+    if (legDistance > 0) {
+      dogX += dx / legDistance * step / width;
+      dogY += dy / legDistance * step / height;
+    }
     dogDistance += step;
-    if (Math.abs(dx) > 1) dogSprite.classList.toggle('faces-left', dx < 0);
+    if (Math.abs(dx) > 1) dogLeft = dx < 0;
   }
-  const nextFrame = moving ? 1 + Math.floor(dogDistance / 7) % 2 : 0;
-  if (nextFrame !== dogFrame) {
-    dogFrame = nextFrame;
-    dogSprite.src = dogFrames[dogFrame];
-  }
-  brazos.style.left = dogX * 100 + '%';
-  brazos.style.top = dogY * 100 + '%';
+  dogFrame = moving ? 1 + Math.floor(dogDistance / 7) % 2 : 0;
+  drawScene();
 }
 
 const props = [...room.querySelectorAll('[data-story]')];
@@ -125,7 +99,14 @@ const directions = {
   w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0]
 };
 let x = .5;
-let y = .75;
+let y = .59;
+let phase = 0;
+let facing = 1;
+
+function drawScene() {
+  studio.draw({ x, y, phase, facing, dogX, dogY, dogFrame, dogLeft,
+    alert: !cabinetOpened && ['attention', 'lead', 'waiting'].includes(dogState) });
+}
 let traveled = 0;
 let destination;
 let nearby;
@@ -138,8 +119,7 @@ function bounds(prop) {
 }
 
 function update() {
-  avatar.style.left = x * 100 + '%';
-  avatar.style.top = y * 100 + '%';
+  drawScene();
   const px = x * room.clientWidth;
   const py = y * room.clientHeight;
   const previous = nearby;
@@ -155,14 +135,9 @@ function update() {
   }
 }
 
-function pose(walking) {
-  const phase = (traveled % 24) / 24;
-  for (const [side, offset] of [['left', 0], ['right', .5]]) {
-    const step = (phase + offset) % 1;
-    avatar.style.setProperty('--step-' + side, walking ? 5 * Math.sin(step * Math.PI * 2) + 'px' : '0px');
-    avatar.style.setProperty('--lift-' + side, walking && step < .5 ? -6 * Math.sin(step * Math.PI * 2) + 'px' : '0px');
-  }
-  avatar.style.setProperty('--bob', walking ? -2 * Math.abs(Math.sin(phase * Math.PI * 2)) + 'px' : '0px');
+function movePlayer(nextX, nextY) {
+  if (studio.walkable(nextX, y)) x = nextX;
+  if (studio.walkable(x, nextY)) y = nextY;
 }
 
 function openStory(prop, page = 0) {
@@ -170,7 +145,6 @@ function openStory(prop, page = 0) {
   destination = undefined;
   if (prop === cabinet) {
     cabinetOpened = true;
-    dogBubble.hidden = true;
     if (dogState !== 'rest') dogState = 'waiting';
     updateBrazos(0, 0);
   }
@@ -220,20 +194,24 @@ function frame(time) {
   const py = y * room.clientHeight;
   if (destination) {
     const box = bounds(destination);
-    dx = (box.left + box.right) / 2 - px;
-    dy = Math.min(room.clientHeight - 10, box.bottom + 17) - py;
+    const width = room.clientWidth;
+    const height = room.clientHeight;
+    const [targetX, targetY] = studio.waypoint(x, y, (box.left + box.right) / 2 / width,
+      Math.min(.89, box.bottom / height + .045));
+    dx = targetX * width - px;
+    dy = targetY * height - py;
   }
   const distance = Math.hypot(dx, dy);
   if (destination && distance < 5) openStory(destination);
   else if (distance && elapsed) {
     const velocity = .094 + .036 * Math.sin((traveled % 12) / 12 * Math.PI);
     const step = destination ? Math.min(distance, velocity * elapsed) : velocity * elapsed;
-    const nextX = Math.max(.025, Math.min(.975, (px + dx / distance * step) / room.clientWidth));
-    const nextY = Math.max(.29, Math.min(.96, (py + dy / distance * step) / room.clientHeight));
-    traveled += Math.hypot((nextX - x) * room.clientWidth, (nextY - y) * room.clientHeight);
-    pose(nextX !== x || nextY !== y);
-    x = nextX;
-    y = nextY;
+    movePlayer((px + dx / distance * step) / room.clientWidth,
+      (py + dy / distance * step) / room.clientHeight);
+    const motion = Math.hypot(x * room.clientWidth - px, y * room.clientHeight - py);
+    traveled += motion;
+    phase = motion ? (traveled % 24) / 24 : 0;
+    if (Math.abs(dx) > 2) facing = Math.sign(dx);
     update();
   }
   updateBrazos(elapsed, time);
@@ -241,7 +219,8 @@ function frame(time) {
   else {
     animation = undefined;
     previousTime = undefined;
-    pose(false);
+    phase = 0;
+    drawScene();
   }
 }
 
@@ -287,8 +266,7 @@ document.querySelectorAll('[data-key]').forEach(button => {
   button.addEventListener('click', event => {
     if (event.detail !== 0) return;
     const [dx, dy] = directions[button.dataset.key];
-    x = Math.max(.025, Math.min(.975, x + dx * 12 / room.clientWidth));
-    y = Math.max(.29, Math.min(.96, y + dy * 12 / room.clientHeight));
+    movePlayer(x + dx * 12 / room.clientWidth, y + dy * 12 / room.clientHeight);
     update();
     wake();
   });

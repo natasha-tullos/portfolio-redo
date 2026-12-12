@@ -5,32 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Natasha Tullos · Interactive portfolio</title>
   <meta name="description" content="A playable portfolio about Natasha Tullos, a frontend-leaning full-stack engineer.">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;family=DM+Sans:wght@400;500;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;family=DM+Sans:wght@400;500;700&amp;family=Pixelify+Sans:wght@400;600&amp;display=swap">
   <link rel="stylesheet" href="room.css">
+  <script src="studio-scene.js" defer></script>
   <script src="room.js" defer></script>
 </head>
 <body>
 <main class="game">
   <header class="hud">
-    <div><h1>Natasha Tullos</h1><p>Natasha Tullos · Frontend-leaning full-stack engineer</p></div>
+    <div><h1>Natasha Tullos</h1><p>Frontend-leaning full-stack engineer</p></div>
     <a href="https://www.linkedin.com/in/natasha-tullos/">Find me on LinkedIn</a>
   </header>
   <section class="room" id="room" tabindex="0" aria-label="Natasha’s playable portfolio" aria-describedby="help">
     <canvas id="tiles" aria-hidden="true"></canvas>
-    <div class="window" aria-hidden="true"></div>
-    <div class="rug" aria-hidden="true"></div>
+    <button class="prop desk" data-story="desk"><strong>My desk</strong></button>
+    <button class="prop table" data-story="table"><strong>Kitchen table</strong></button>
+    <button class="prop shelf" data-story="shelf"><strong>Hobby shelf</strong></button>
+    <button class="prop door" data-story="door"><strong>Front door</strong></button>
+    <button class="prop recorder" data-story="recorder" data-agent-id=""><strong>Audio guide</strong></button>
+    <button class="prop cabinet" data-story="cabinet"><strong>Treat cabinet</strong></button>
 
-    <div class="player" id="avatar" aria-hidden="true">
-      <div class="shadow"></div><div class="leg left"></div><div class="leg right"></div>
-      <div class="body"><div class="hair"></div><div class="face"></div><div class="sweater"></div></div>
-    </div>
-    <button class="prop desk" data-story="desk"><img src="images/studio/desk.png" alt="" draggable="false"><strong>My desk</strong></button>
-    <button class="prop table" data-story="table"><img src="images/studio/cheesecake.png" alt="" draggable="false"><strong>Kitchen table</strong></button>
-    <button class="prop shelf" data-story="shelf"><img src="images/studio/shelf.png" alt="" draggable="false"><strong>Hobby shelf</strong></button>
-    <button class="prop door" data-story="door"><img src="images/studio/door.png" alt="" draggable="false"><strong>Front door</strong></button>
-    <button class="prop recorder" data-story="recorder" data-agent-id=""><img src="images/studio/recorder.png" alt="" draggable="false"><strong>Audio guide</strong></button>
-    <button class="prop cabinet" data-story="cabinet"><img src="images/studio/treat-cabinet.png" alt="" draggable="false"><strong>Treat cabinet</strong></button>
-    <div class="brazos" id="brazos" aria-hidden="true"><img src="images/studio/brazos-0.png" alt="" draggable="false"><span hidden>!</span></div>
   </section>
   <footer class="controls">
     <p id="help">Walk with WASD or the arrow keys. Press Enter beside an object, or select it to walk there.</p>
