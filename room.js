@@ -16,7 +16,7 @@ const stories = {
     title: 'Kitchen table',
     pages: [
       'If a PM brings me in early, I like asking how they got the feedback. What did the customer actually say? What was going on when they asked? I’m way more useful once I know that part.',
-      'Sometimes we try a little version and find out it doesn’t make sense. I’m good with that. I’d rather give it a shot together if we can. Also, there’s cheesecake on the table if you want a slice 👀'
+      'Sometimes we try a little version and find out it doesn’t make sense. I’m good with that. I’d rather give it a shot together if we can. Also, there’s cheesecake on the counter if you want a slice 👀'
     ]
   },
   shelf: {
@@ -27,7 +27,7 @@ const stories = {
     ]
   },
   door: {
-    title: 'Front door',
+    title: 'Keepsake chest',
     pages: [
       'Some of the best help I’ve gotten while looking for work started with someone saying, “Hey, I know someone you should talk to.” If you’re working on something interesting or just want to talk React, I’d love to hear from you 😁'
     ],
@@ -40,9 +40,9 @@ const hint = document.querySelector('#hint');
 const dialogue = document.querySelector('#dialogue');
 const choices = document.querySelector('#choices');
 const cabinet = room.querySelector('[data-story="cabinet"]');
-let dogLeft = false;
-let dogX = .69;
-let dogY = .71;
+let dogLeft = true;
+let dogX = 1310/1672;
+let dogY = 648/941;
 let dogDistance = 0;
 let dogFrame = 0;
 let dogState = 'rest';
@@ -65,9 +65,9 @@ function updateBrazos(elapsed, time) {
       hint.textContent = 'Brazos is trying to get your attention.';
     }
   } else if (dogState === 'lead') {
-    const box = bounds(cabinet);
-    dx = (box.left + box.right) / 2 - dogX * width;
-    dy = Math.min(height * .94, box.bottom + 10) - dogY * height;
+    const [cx, cy] = studio.approach('cabinet');
+    dx = (cx - dogX) * width;
+    dy = (cy - dogY) * height;
     if (Math.hypot(dx, dy) < 4) {
       dogState = 'waiting';
       hint.textContent = 'Brazos is waiting by the treat cabinet.';
@@ -99,7 +99,7 @@ const directions = {
   w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0]
 };
 let x = .5;
-let y = .59;
+let y = 595/941;
 let phase = 0;
 let facing = 1;
 let dir = 'down';
@@ -125,6 +125,8 @@ function update() {
   const py = y * room.clientHeight;
   const previous = nearby;
   nearby = props.find(prop => {
+    const [ax, ay] = studio.approach(prop.dataset.story);
+    if (Math.hypot((x-ax)*room.clientWidth,(y-ay)*room.clientHeight) < 24) return true;
     const box = bounds(prop);
     return Math.hypot(px - Math.max(box.left, Math.min(box.right, px)),
       py - Math.max(box.top, Math.min(box.bottom, py))) < 30;
@@ -195,11 +197,10 @@ function frame(time) {
   const py = y * room.clientHeight;
   let arrived = false;
   if (destination) {
-    const box = bounds(destination);
+
     const width = room.clientWidth;
     const height = room.clientHeight;
-    const goalX = (box.left + box.right) / 2 / width;
-    const goalY = Math.min(.89, box.bottom / height + .045);
+    const [goalX, goalY] = studio.approach(destination.dataset.story);
     const [targetX, targetY] = studio.waypoint(x, y, goalX, goalY);
     arrived = Math.hypot(goalX * width - px, goalY * height - py) < 4;
     dx = targetX * width - px;

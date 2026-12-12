@@ -1,393 +1,113 @@
-// The room is drawn at 320×192 and scaled up by whole numbers only.
-// Every pixel comes from the palette below, and every object gets the same
-// 1px dark-plum outline, so nothing looks traced from a different source.
 const studio = (() => {
   const canvas = document.querySelector('#tiles');
-  const context = canvas.getContext('2d');
-  const width = 320;
-  const height = 192;
-  const C = {
-    sage: '#788666', leaf: '#a4a77e', lilac: '#d6a9c8', sprig: '#ba8aac', void: '#401535', line: '#48243b',
-    cream: '#f8eab4', creamShade: '#ecd697',
-    honey: '#eab082', honeyShade: '#dfa177', seam: '#b97960', shine: '#f5d7a4',
-    rust: '#a45e46', rustLight: '#cc8960',
-    wine: '#8b2a4a', wineDark: '#6c1f3b',
-    peri: '#925f94', periLight: '#c892c6',
-    paper: '#fdf6d8', dogLine: '#1b0e22', fur: '#302930', furLight: '#50444b', muzzle: '#cdb69a'
-  };
-  const floorTop = 46;
-  const rooms = [{ x: 16, w: 136 }, { x: 168, w: 136 }];
-  const hall = { x: 150, w: 20, y: 94, h: 38 };
-  canvas.width = width;
-  canvas.height = height;
-  context.imageSmoothingEnabled = false;
-
-  let ink = context;
-  function rect(color, x, y, w, h, target = ink) {
-    target.fillStyle = color;
-    target.fillRect(Math.round(x), Math.round(y), w, h);
-  }
-
-  // Outlined box: the single drawing rule shared by all furniture.
-  function box(x, y, w, h, fill, target = ink) {
-    rect(C.line, x, y, w, h, target);
-    rect(fill, x + 1, y + 1, w - 2, h - 2, target);
-  }
-
-  // Small pixel maps: one character per pixel, '.' is transparent.
-  function pixels(rows, legend, x, y, flip = false) {
-    const w = rows[0].length;
-    rows.forEach((row, j) => {
-      for (let i = 0; i < w; i++) {
-        const color = legend[row[i]];
-        if (color) rect(color, x + (flip ? w - 1 - i : i), y + j, 1, 1);
-      }
-    });
-  }
-
-  // ---------- static layer: built once ----------
-  const backdrop = document.createElement('canvas');
-  backdrop.width = width;
-  backdrop.height = height;
-  const bg = backdrop.getContext('2d');
-
-  function planks(x0, y0, w, h) {
-    for (let y = y0; y < y0 + h; y++) {
-      const row = Math.floor((y - floorTop) / 8);
-      const r = (y - floorTop) % 8;
-      const shade = row % 3 === 1 ? C.honeyShade : C.honey;
-      for (let x = x0; x < x0 + w; x++) {
-        const k = (x + (row % 2) * 16) % 32;
-        const plank = Math.floor((x + (row % 2) * 16) / 32);
-        let color = shade;
-        if (r === 7 || k === 0) color = C.seam;
-        else if ((r === 3 || r === 4) && k >= 5 && k < 12 && (plank * 7 + row * 3) % 5 < 3) color = C.shine;
-        rect(color, x, y, 1, 1, bg);
-      }
-    }
-  }
-
-  function archWindow(x) {
-    pixels([
-      '....LLLLLLLL....',
-      '..LLccccccccLL..',
-      '.LccpPPPPPPpccL.',
-      'LccpPPPPPPPPpccL',
-      'LcpPPPPPPPPPPpcL',
-      'LcpPPPPLLPPPPpcL',
-      'LcpPPPPLLPPPPpcL',
-      'LcLLLLLLLLLLLLcL',
-      'LcpPPPPLLPPPPpcL',
-      'LcpPPPPLLPPPPpcL',
-      'LcpPPPPLLPPPPpcL',
-      'LcpppppLLpppppcL',
-      'LLLLLLLLLLLLLLLL',
-      'LrrrrrrrrrrrrrrL',
-      'LLLLLLLLLLLLLLLL'
-    ], { L: C.line, c: C.creamShade, p: C.sage, P: C.leaf, r: C.rustLight }, x, 20);
-  }
-
-  function rug(x, y, w, h) {
-    box(x, y, w, h, C.sage, bg);
-    rect(C.cream, x + 3, y + 3, w - 6, 1, bg);
-    rect(C.cream, x + 3, y + h - 4, w - 6, 1, bg);
-    rect(C.cream, x + 3, y + 3, 1, h - 6, bg);
-    rect(C.cream, x + w - 4, y + 3, 1, h - 6, bg);
-    // Checkered corner knots, mirrored into all four corners.
-    const knot = ['c.c', '.c.', 'c.c'];
-    for (const [cx, cy] of [[x + 5, y + 5], [x + w - 8, y + 5], [x + 5, y + h - 8], [x + w - 8, y + h - 8]]) {
-      knot.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === 'c') rect(C.cream, cx + i, cy + j, 1, 1, bg); }));
-    }
-  }
-
-  function buildBackdrop() {
-    rect(C.void, 0, 0, width, height, bg);
-    for (const { x, w } of rooms) rect(C.line, x - 2, 14, w + 4, 164, bg);
-    rect(C.line, hall.x, hall.y - 2, hall.w, hall.h + 4, bg);
-    for (const { x, w } of rooms) {
-      rect(C.lilac, x, 16, w, floorTop - 16, bg);
-      for (let row = 0; row < 3; row++) {
-        for (let stem = x + 5 + (row % 2) * 4; stem < x + w - 2; stem += 10) {
-          const top = 18 + row * 8;
-          rect(C.sprig, stem, top, 1, 4, bg);
-          rect(C.sprig, stem - 1, top + 1, 1, 1, bg);
-          rect(C.sprig, stem + 1, top, 1, 1, bg);
-        }
-      }
-      rect(C.creamShade, x, floorTop - 4, w, 3, bg);
-      rect(C.line, x, floorTop - 1, w, 1, bg);
-      planks(x, floorTop, w, 176 - floorTop);
-    }
-    planks(hall.x, hall.y, hall.w, hall.h);
-    rug(50, 90, 62, 30);
-    rug(188, 86, 62, 28);
-  }
-
-  // ---------- characters ----------
-  const sprites = { down: [], up: [], left: [], right: [] };
-  for (const dir of Object.keys(sprites)) {
-    for (let f = 0; f < 4; f++) {
-      const frame = new Image();
-      frame.onload = () => {
-        sprites[dir][f] = { frame, ox: Math.floor(frame.width / 2), oy: frame.height };
-        if (state) draw(state);
-      };
-      frame.src = 'images/studio/natasha-' + dir + '-' + f + '.png';
-    }
-  }
-
-  const dogBody = [
-    '............LLLL....',
-    '...........LFfFfL...',
-    '..LL......LfFffFfL..',
-    '.LFfL....LFfmffffmL.',
-    '.LfFL....LffFfefmmnL',
-    '..LfL....LFfFffmmmL.',
-    '..LfLLLLLLfFfLLLLL..',
-    '..LfFfFfFfLpppL.....',
-    '..LFfFfFfFfFfFL.....',
-    '..LfFfFfFfFfFfL.....',
-    '...LLLLLLLLLLL......'
-  ];
-  const dogLegs = [
-    ['...Lf.Lf...Lf.Lf....', '...Lf.Lf...Lf.Lf....', '...LL.LL...LL.LL....'],
-    ['..Lf...Lf.Lf...Lf...', '.Lf.....LfLf.....Lf.', '.LL.....LLLL.....LL.'],
-    ['....LfLf....LfLf....', '....LfLf....LfLf....', '....LLLL....LLLL....']
-  ];
-  const dogLegend = { L: C.dogLine, f: C.fur, F: C.furLight, m: C.muzzle, n: C.dogLine, e: C.dogLine, p: '#6485ac' };
-
-  function shadow(x, y, w) {
-    rect(C.seam, x - w / 2 + 1, y - 1, w - 2, 1);
-    rect(C.seam, x - w / 2 + 2, y, w - 4, 1);
-  }
-
-  function person({ x, y, phase, dir }) {
-    const px = Math.round(x * width);
-    const py = Math.round(y * height);
-    const frames = sprites[dir] ?? sprites.down;
-    const sprite = frames[phase ? Math.floor(phase * 4) % 4 : 0] ?? frames[0];
-    shadow(px, py, 12);
-    if (sprite) context.drawImage(sprite.frame, px - sprite.ox, py - sprite.oy);
-  }
-
-  function brazos({ dogX, dogY, dogFrame, dogLeft, alert }) {
-    const x = Math.round(dogX * width);
-    const y = Math.round(dogY * height);
-    shadow(x, y, 14);
-    pixels([...dogBody, ...dogLegs[dogFrame]], dogLegend, x - 10, y - 14, dogLeft);
-    if (alert) {
-      pixels([
-        'LLLLLLL',
-        'LwwLwwL',
-        'LwwLwwL',
-        'LwwwwwL',
-        'LwwLwwL',
-        'LLLLLLL',
-        '..LL...'
-      ], { L: C.line, w: C.paper }, x - 3, y - 24);
-    }
-  }
-
-  // ---------- furniture (each is also a clickable prop) ----------
-  function desk(x, y) {
-    rect(C.seam, x + 2, y + 34, 52, 1);
-    box(x + 2, y + 26, 6, 9, C.rust);
-    box(x + 46, y + 26, 6, 9, C.rust);
-    box(x, y + 12, 54, 16, C.rust);
-    rect(C.rustLight, x + 1, y + 13, 52, 8);
-    rect(C.line, x + 1, y + 21, 52, 1);
-    box(x + 36, y + 22, 14, 5, C.rustLight);
-    rect(C.paper, x + 42, y + 24, 2, 1);
-    // laptop with code on the screen
-    box(x + 18, y, 22, 14, C.line);
-    rect(C.peri, x + 19, y + 1, 20, 11);
-    for (const [dx, dy, w, c] of [[2, 2, 8, C.paper], [4, 4, 10, C.periLight], [4, 6, 6, C.shine], [2, 8, 9, C.paper], [2, 10, 4, C.periLight]]) {
-      rect(c, x + 19 + dx, y + 1 + dy - 1, w, 1);
-    }
-    box(x + 16, y + 13, 26, 4, C.periLight);
-    // notes and a mug
-    box(x + 4, y + 14, 10, 6, C.paper);
-    rect(C.seam, x + 6, y + 16, 6, 1);
-    rect(C.seam, x + 6, y + 18, 4, 1);
-    box(x + 45, y + 11, 6, 7, C.paper);
-    rect(C.wine, x + 47, y + 13, 2, 2);
-  }
-
-  function chair(x, y) {
-    rect(C.seam, x + 1, y + 13, 12, 1);
-    rect(C.line, x + 2, y + 9, 2, 4);
-    rect(C.line, x + 10, y + 9, 2, 4);
-    box(x, y, 14, 10, C.peri);
-    rect(C.periLight, x + 1, y + 1, 12, 2);
-  }
-
-  function shelf(x, y) {
-    rect(C.seam, x + 1, y + 30, 31, 1);
-    box(x, y, 32, 30, C.rust);
-    rect(C.rustLight, x + 1, y + 1, 30, 2);
-    const books = [C.peri, C.wine, C.paper, C.periLight, C.wineDark, C.peri, C.shine];
-    for (let s = 0; s < 3; s++) {
-      const top = y + 3 + s * 9;
-      box(x + 3, top, 26, 8, C.line);
-      let bx = x + 4;
-      for (let i = 0; bx < x + 28; i++) {
-        if (s === 1 && bx > x + 18) {
-          // a ball of yarn on the middle shelf
-          pixels(['.ww.', 'wWww', 'wwWw', '.ww.'], { w: C.wine, W: C.cream }, x + 21, top + 3);
-          break;
-        }
-        const bw = 2 + ((i + s) % 2);
-        const bh = 4 + ((i * 2 + s) % 3);
-        rect(books[(i * 3 + s) % books.length], bx, top + 7 - bh, bw, bh);
-        bx += bw + 1;
-      }
-    }
-  }
-
-  function table(x, y) {
-    rect(C.seam, x + 3, y + 30, 42, 1);
-    // chair tucked in behind the table
-    box(x + 16, y, 14, 9, C.peri);
-    rect(C.periLight, x + 17, y + 1, 12, 1);
-    box(x + 2, y + 18, 5, 12, C.rust);
-    box(x + 39, y + 18, 5, 12, C.rust);
-    box(x, y + 6, 46, 15, C.rust);
-    rect(C.rustLight, x + 1, y + 7, 44, 10);
-    // cheesecake on a plate, one slice already gone
-    rect(C.line, x + 14, y + 15, 18, 1);
-    rect(C.paper, x + 14, y + 13, 18, 2);
-    pixels([
-      'LLLLLL...',
-      'LcwccwLL.',
-      'LccccccL.',
-      'LssssssL.',
-      'LLLLLLLL.'
-    ], { L: C.line, c: C.shine, w: C.wine, s: C.rustLight }, x + 18, y + 9);
-    box(x + 34, y + 12, 7, 4, C.paper);
-    rect(C.shine, x + 36, y + 13, 3, 1);
-  }
-
-  function cabinet(x, y) {
-    rect(C.seam, x + 1, y + 31, 38, 1);
-    box(x, y + 6, 39, 26, C.sage);
-    box(x - 1, y + 4, 41, 4, C.rustLight);
-    for (const top of [y + 9, y + 16, y + 23]) {
-      box(x + 3, top, 33, 7, C.leaf);
-      rect(C.line, x + 18, top + 3, 3, 1);
-    }
-    // a bone label on the top drawer
-    pixels(['ww...ww', '.wwwww.', 'ww...ww'], { w: C.paper }, x + 8, y + 11);
-    // treat jar
-    pixels([
-      '.LLLLLLL.',
-      '.LwwwwwL.',
-      'LLLLLLLLL',
-      'LPPPPPPPL',
-      'LPsPPsPPL',
-      'LPPsPPsPL',
-      'LsPPsPPPL',
-      'LLLLLLLLL'
-    ], { L: C.line, w: C.wine, P: C.periLight, s: C.shine }, x + 25, y - 3);
-  }
-
-  function recorder(x, y) {
-    rect(C.seam, x + 4, y + 21, 16, 1);
-    box(x + 5, y + 14, 3, 8, C.rust);
-    box(x + 16, y + 14, 3, 8, C.rust);
-    box(x + 3, y + 10, 18, 6, C.rustLight);
-    rect(C.line, x + 8, y + 10, 8, 1);
-    rect(C.line, x + 11, y + 3, 2, 8);
-    pixels([
-      '.LLLL.',
-      'LPPpPL',
-      'LpPpPL',
-      'LPpPpL',
-      'LpPpPL',
-      'LPPPPL',
-      '.LLLL.'
-    ], { L: C.line, P: C.periLight, p: C.peri }, x + 9, y - 4);
-    rect(C.wine, x + 17, y + 12, 1, 1);
-  }
-
-  function door(x, y) {
-    // Doormat first, then the door set into the kitchen's east wall.
-    box(x + 1, y + 13, 12, 12, C.wine);
-    rect(C.cream, x + 3, y + 15, 8, 1);
-    rect(C.cream, x + 3, y + 22, 8, 1);
-    box(x + 14, y, 8, 38, C.line);
-    box(x + 15, y + 1, 6, 36, C.rust);
-    rect(C.rustLight, x + 16, y + 2, 1, 34);
-    rect(C.shine, x + 16, y + 19, 2, 2);
-  }
-
-  function brazosPortrait(x, y) {
-    box(x, y, 14, 12, C.rust);
-    rect(C.cream, x + 2, y + 2, 10, 8);
-    pixels(['..ff..', '.fffff', 'ffffmm', '.ffff.'], { f: C.fur, m: C.muzzle }, x + 4, y + 4);
-  }
-
-  function dogBed(x, y) {
-    pixels([
-      '..LLLLLLLLLLLLLLLLLL..',
-      '.LwwwwwwwwwwwwwwwwwwL.',
-      'LwPPPPPPPPPPPPPPPPPPwL',
-      'LwPPPPPPPPPPPPPPPPPPwL',
-      '.LwwwwwwwwwwwwwwwwwwL.',
-      '..LLLLLLLLLLLLLLLLLL..'
-    ], { L: C.line, w: C.wine, P: C.periLight }, x, y);
-  }
-
-  const furniture = [
-    ['desk', 26, 38, 54, 35, desk],
-    ['shelf', 107, 20, 32, 30, shelf],
-    ['table', 198, 76, 46, 31, table],
-    ['cabinet', 263, 43, 39, 31, cabinet],
-    ['recorder', 116, 111, 23, 22, recorder],
-    ['door', 282, 100, 22, 38, door]
-  ];
-  for (const [key, x, y, w, h] of furniture) {
-    const button = document.querySelector('[data-story="' + key + '"]');
-    Object.assign(button.style, {
-      left: x / width * 100 + '%',
-      top: y / height * 100 + '%',
-      width: w / width * 100 + '%',
-      height: h / height * 100 + '%'
-    });
-  }
-
-  buildBackdrop();
-  // Wall decorations and floor-level pieces never overlap anyone, so they
-  // live on the static layer too.
-  const draws = [() => archWindow(84), () => archWindow(220), () => brazosPortrait(184, 24),
-    () => dogBed(210, 132)];
-  ink = bg;
-  draws.forEach(paint => paint());
-  ink = context;
-
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width = 1672;
+  const H = canvas.height = 941;
+  const cast = new Image();
+  const plate = new Image();
   let state;
+  const refresh = () => { if (state) draw(state); };
+  cast.onload = plate.onload = refresh;
+  cast.src = 'images/studio/studio-cast.png';
+  plate.src = 'images/studio/illustrated-room.png';
+
+  // Polygons trace the original art. Anchors sit at the character's feet.
+  const torso = new Path2D('M775 473 L775 461 784 455 781 440 782 430 792 419 805 418 812 426 832 425 846 431 851 428 862 435 868 446 865 456 859 457 857 473 853 475 858 483 849 490 844 490 847 499 855 512 856 523 863 528 864 535 857 540 851 537 849 542 813 544 805 541 799 547 790 546 784 540 788 529 808 498 801 493 792 499 791 493 784 495 787 484 779 485 784 474 Z');
+  const backLeg = new Path2D('M808 536 L835 538 829 555 811 574 808 589 800 596 794 594 781 579 781 568 793 561 803 547 Z');
+  const frontLeg = new Path2D('M827 538 L847 537 850 548 862 568 871 567 877 574 875 583 858 593 850 593 841 578 828 565 818 553 Z');
+  const dog = new Path2D('M1241 548 L1244 537 1251 532 1251 519 1258 512 1269 508 1274 503 1283 506 1290 503 1304 509 1314 520 1316 531 1323 544 1321 556 1336 565 1349 578 1359 593 1364 611 1364 623 1373 622 1378 633 1372 641 1356 646 1337 644 1314 648 1298 647 1296 640 1301 632 1291 630 1286 634 1273 633 1269 627 1274 618 1274 597 1269 585 1271 574 1284 567 1265 566 1251 561 1244 555 Z');
+  function piece(shape) {
+    ctx.save();
+    ctx.clip(shape);
+    ctx.drawImage(cast, 0, 0, W, H);
+    ctx.restore();
+  }
+  function leg(shape, angle) {
+    ctx.save();
+    ctx.translate(831, 542);
+    ctx.rotate(angle);
+    ctx.translate(-831, -542);
+    piece(shape);
+    ctx.restore();
+  }
+  function actor(x, y, flip, fn) {
+    ctx.save();
+    ctx.translate(x * W, y * H);
+    ctx.scale(flip ? -1 : 1, 1);
+    fn();
+    ctx.restore();
+  }
   function draw(next) {
     state = next;
-    context.drawImage(backdrop, 0, 0);
-    const objects = [
-      ...furniture.map(([, x, y, , h, paint]) => ({ depth: y + h, paint: () => paint(x, y) })),
-      { depth: 80, paint: () => chair(44, 66) },
-      { depth: state.y * height, paint: () => person(state) },
-      { depth: state.dogY * height, paint: () => brazos(state) }
-    ];
-    objects.sort((a, b) => a.depth - b.depth).forEach(object => object.paint());
+    if (!plate.naturalWidth) return;
+    ctx.drawImage(plate, 0, 0, W, H);
+    if (!cast.naturalWidth) return;
+    const stride = next.phase ? (1 - Math.cos(next.phase * Math.PI * 2)) / 2 : 0;
+    const person = () => actor(next.x, next.y, next.facing < 0, () => {
+      ctx.translate(-830, -595 - 3 * stride);
+      leg(backLeg, -.68 * stride);
+      leg(frontLeg, .68 * stride);
+      piece(torso);
+    });
+    const pet = () => actor(next.dogX, next.dogY, !next.dogLeft, () => {
+      ctx.translate(-1310, -648 - (next.dogFrame === 2 ? 3 : 0));
+      piece(dog);
+      if (next.alert) ctx.drawImage(cast, 1269, 465, 38, 38, 1269, 465, 38, 38);
+    });
+    if (next.y < next.dogY) { person(); pet(); } else { pet(); person(); }
   }
-
-  function walkable(x, y) {
-    return x >= .055 && x <= .945 && y >= .25 && y <= .91 &&
-      (x < .48 || x > .52 || (y >= .5 && y <= .67));
+  // Each object has a floor position where the visitor can approach it.
+  const props = {
+    desk: [58, 351, 420, 164, .27, .71],
+    shelf: [492, 202, 199, 367, .36, .65],
+    table: [1029, 503, 164, 220, .73, .76],
+    cabinet: [1172, 428, 73, 102, .735, .607],
+    recorder: [1496, 371, 137, 202, .90, .65],
+    door: [143, 697, 96, 85, .153, .795]
+  };
+  for (const [id, [x,y,w,h]] of Object.entries(props)) {
+    const button = document.querySelector('[data-story="'+id+'"]');
+    Object.assign(button.style, { left:x/W*100+'%', top:y/H*100+'%', width:w/W*100+'%', height:h/H*100+'%' });
   }
-
-  function waypoint(x, y, goalX, goalY) {
-    if ((x < .48 && goalX > .52) || (x > .52 && goalX < .48) || (x >= .48 && x <= .52)) {
-      return [x < .48 ? .525 : x > .52 ? .475 : goalX < .48 ? .475 : .525, .59];
+  function walkable(x,y) {
+    if (x < .14 || x > .96 || y < .585 || y > .795) return false;
+    if (x > .42 && x < .56 && y > .665) return false;
+    if (x > .575 && x < .718 && y < .775) return false;
+    return !(x < .247 && y < .71);
+  }
+  const junctions = [[.265,.635],[.265,.74],[.39,.635],[.56,.635],[.565,.784],[.732,.784],[.735,.605]];
+  function clearPath(x,y,gx,gy) {
+    const steps = Math.ceil(Math.hypot(gx-x,gy-y)*250);
+    for (let i=1;i<=steps;i++) {
+      if (!walkable(x+(gx-x)*i/steps,y+(gy-y)*i/steps)) return false;
     }
-    return [goalX, goalY];
+    return true;
   }
-
-  return { draw, walkable, waypoint };
+  function waypoint(x,y,gx,gy) {
+    if (clearPath(x,y,gx,gy)) return [gx,gy];
+    const nodes = [[x,y], ...junctions, [gx,gy]];
+    const costs = nodes.map(() => Infinity);
+    const first = [];
+    const visited = new Set();
+    costs[0] = 0;
+    while (visited.size < nodes.length) {
+      let best = -1;
+      for (let i=0;i<nodes.length;i++) {
+        if (!visited.has(i) && costs[i] < (costs[best] ?? Infinity)) best=i;
+      }
+      if (best < 0) break;
+      if (best === nodes.length-1) return nodes[first[best]];
+      visited.add(best);
+      const [ax,ay] = nodes[best];
+      nodes.forEach(([bx,by],i) => {
+        const cost = costs[best]+Math.hypot((ax-bx)*W,(ay-by)*H);
+        if (cost < costs[i] && clearPath(ax,ay,bx,by)) {
+          costs[i]=cost;
+          first[i]=best===0 ? i : first[best];
+        }
+      });
+    }
+    return [x,y];
+  }
+  return { draw, walkable, waypoint, approach: id => props[id].slice(4) };
 })();
