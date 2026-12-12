@@ -43,6 +43,14 @@ let dogStuckFor = 0;
 // walked, so the stride animation keeps pace with whatever speed is set here.
 const WALK_SPEED = .127;
 const DOG_SPEED = .155;
+// Where Brazos sits while he waits: just beside the cabinet, not on the
+// spot you stand to open it.
+const DOG_TREAT_SPOT = [.79, .615];
+// While leading, he goes on ahead only so far, then looks back for you
+// (scene pixels; he waits past LEASH and goes on again inside HEEL).
+const LEASH = 300;
+const HEEL = 190;
+let lookingBack = false;
 
 function updateBrazos(elapsed, time) {
   if (!cabinetOpened && dogState === 'rest' && x < .4) dogState = 'follow';
@@ -60,16 +68,28 @@ function updateBrazos(elapsed, time) {
       hint.textContent = 'Brazos is trying to get your attention.';
     }
   } else if (dogState === 'lead') {
-    const [cx, cy] = studio.approach('cabinet');
+    const [cx, cy] = DOG_TREAT_SPOT;
     dx = (cx - dogX) * width;
     dy = (cy - dogY) * height;
+    const apart = Math.hypot((x - dogX) * 1672, (y - dogY) * 941);
     if (Math.hypot(dx, dy) < 4) {
       dogState = 'waiting';
-      hint.textContent = 'Brazos is waiting by the treat cabinet.';
+      lookingBack = false;
+      if (!cabinetOpened) hint.textContent = 'Brazos is waiting by the treat cabinet.';
+    } else if (!cabinetOpened && !lookingBack && apart > LEASH) {
+      lookingBack = true;
+      hint.textContent = 'Brazos looks back to check you’re following.';
+    } else if (lookingBack && (apart < HEEL || cabinetOpened)) {
+      lookingBack = false;
+      hint.textContent = 'Brazos is leading you to the treat cabinet.';
+    }
+    if (lookingBack) {
+      dogLeft = x < dogX;
+      dx = dy = 0;
     }
   }
   const distance = Math.hypot(dx, dy);
-  const moving = dogState === 'follow' || dogState === 'lead';
+  const moving = (dogState === 'follow' || dogState === 'lead') && !lookingBack;
   let stepped = false;
   if (moving && distance) {
     const [targetX, targetY] = studio.dogWaypoint(dogX, dogY, dogX + dx / width, dogY + dy / height);
@@ -84,13 +104,17 @@ function updateBrazos(elapsed, time) {
       const nextX = dogX + dx / legDistance * step / width;
       const nextY = dogY + dy / legDistance * step / height;
       const fits = (fx, fy) => !studio.dogWalkable(dogX, dogY) || studio.dogWalkable(fx, fy);
+      const [fromX, fromY] = [dogX, dogY];
       if (fits(nextX, nextY)) { dogX = nextX; dogY = nextY; }
       else if (fits(nextX, dogY)) dogX = nextX;
       else if (fits(dogX, nextY)) dogY = nextY;
+      // Count only the ground he actually covered, so a blocked step
+      // reads as stuck instead of walking on the spot.
+      const moved = Math.hypot((dogX - fromX) * width, (dogY - fromY) * height);
+      dogDistance += moved;
+      stepped = moved > .01;
     }
-    dogDistance += step;
     if (Math.abs(dx) > 1) dogLeft = dx < 0;
-    stepped = step > .01;
   }
   // If he can't get any closer, because you're somewhere he doesn't fit,
   // treat that as arriving so he moves on instead of waiting forever.
@@ -103,7 +127,7 @@ function updateBrazos(elapsed, time) {
       hint.textContent = 'Brazos is trying to get your attention.';
     } else if (dogState === 'lead') {
       dogState = 'waiting';
-      hint.textContent = 'Brazos is waiting by the treat cabinet.';
+      if (!cabinetOpened) hint.textContent = 'Brazos is waiting by the treat cabinet.';
     }
   }
   // Stand still, not walk on the spot, when he can't get any closer.
@@ -216,7 +240,9 @@ function openStory(prop, page = 0) {
   }
   if (prop === cabinet) {
     cabinetOpened = true;
-    if (dogState !== 'rest') dogState = 'waiting';
+    // If he's already on his way, let him trot over for his treat.
+    if (dogState === 'follow' || dogState === 'attention') dogState = 'waiting';
+    else if (dogState === 'lead') wake();
     updateBrazos(0, 0);
   }
   const entry = stories[prop.dataset.story === 'chair' ? 'desk' : prop.dataset.story];
