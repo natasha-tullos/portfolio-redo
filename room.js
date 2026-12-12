@@ -51,6 +51,11 @@ const DOG_TREAT_SPOT = [.79, .615];
 const LEASH = 300;
 const HEEL = 190;
 let lookingBack = false;
+// The leg of his route he is walking now. He finishes a leg before picking
+// the next, so he can't flip between two targets at a tight spot.
+let dogLeg = null;
+// Where he was a moment ago, to notice when he isn't getting anywhere.
+let dogProbe = null;
 
 function updateBrazos(elapsed, time) {
   if (!cabinetOpened && dogState === 'rest' && x < .4) dogState = 'follow';
@@ -92,7 +97,14 @@ function updateBrazos(elapsed, time) {
   const moving = (dogState === 'follow' || dogState === 'lead') && !lookingBack;
   let stepped = false;
   if (moving && distance) {
-    const [targetX, targetY] = studio.dogWaypoint(dogX, dogY, dogX + dx / width, dogY + dy / height);
+    const goalX = dogX + dx / width;
+    const goalY = dogY + dy / height;
+    const legLeft = dogLeg && Math.hypot((dogLeg[0] - dogX) * width, (dogLeg[1] - dogY) * height);
+    const goalMoved = dogLeg && Math.hypot((dogLeg[2] - goalX) * width, (dogLeg[3] - goalY) * height);
+    if (!dogLeg || legLeft < 2 || goalMoved > 24) {
+      dogLeg = [...studio.dogWaypoint(dogX, dogY, goalX, goalY), goalX, goalY];
+    }
+    const [targetX, targetY] = dogLeg;
     dx = (targetX - dogX) * width;
     dy = (targetY - dogY) * height;
     const legDistance = Math.hypot(dx, dy);
@@ -113,14 +125,26 @@ function updateBrazos(elapsed, time) {
       const moved = Math.hypot((dogX - fromX) * width, (dogY - fromY) * height);
       dogDistance += moved;
       stepped = moved > .01;
+      // A blocked leg gets replanned next frame.
+      if (!stepped) dogLeg = null;
     }
     if (Math.abs(dx) > 1) dogLeft = dx < 0;
   }
   // If he can't get any closer, because you're somewhere he doesn't fit,
   // treat that as arriving so he moves on instead of waiting forever.
   dogStuckFor = moving && !stepped ? dogStuckFor + elapsed : 0;
+  // Shuffling back and forth without getting anywhere counts as stuck too.
+  if (!moving) dogProbe = null;
+  else if (!dogProbe) dogProbe = [dogX, dogY, time];
+  else if (time - dogProbe[2] > 1200) {
+    const progress = Math.hypot((dogX - dogProbe[0]) * width, (dogY - dogProbe[1]) * height);
+    dogProbe = [dogX, dogY, time];
+    if (progress < 10) dogStuckFor = Infinity;
+  }
   if (dogStuckFor > 400) {
     dogStuckFor = 0;
+    dogLeg = null;
+    dogProbe = null;
     if (dogState === 'follow') {
       dogState = 'attention';
       attentionUntil = time + 850;
