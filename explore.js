@@ -8,6 +8,10 @@ const shortcuts = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRi
 let x = 50;
 let y = 85;
 let nearby;
+let facing = 'down';
+let previousFrame;
+let frame;
+const held = new Map();
 
 function updateNearby() {
   const avatar = player.getBoundingClientRect();
@@ -21,13 +25,16 @@ function updateNearby() {
   if (status.textContent !== message) status.textContent = message;
 }
 
-function move(direction) {
+function move(direction, distance) {
   const [horizontal, vertical] = directions[direction];
-  x = Math.max(5, Math.min(95, x + horizontal * 14 / map.clientWidth * 100));
-  y = Math.max(8, Math.min(92, y + vertical * 14 / map.clientHeight * 100));
+  x = Math.max(5, Math.min(95, x + horizontal * distance / map.clientWidth * 100));
+  y = Math.max(8, Math.min(92, y + vertical * distance / map.clientHeight * 100));
   player.style.left = x + '%';
   player.style.top = y + '%';
-  player.src = 'images/' + direction + '_walking.gif';
+  if (direction !== facing) {
+    facing = direction;
+    player.src = 'images/' + direction + '_walking.gif';
+  }
   updateNearby();
 }
 
@@ -44,16 +51,63 @@ document.querySelector('#start').addEventListener('click', () => {
   map.focus();
   updateNearby();
 });
+function walk(timestamp) {
+  if (!held.size) {
+    frame = undefined;
+    previousFrame = undefined;
+    return;
+  }
+  if (previousFrame !== undefined) {
+    const elapsed = Math.min(timestamp - previousFrame, 32);
+    move([...held.values()].at(-1), elapsed * 0.17);
+  }
+  previousFrame = timestamp;
+  frame = requestAnimationFrame(walk);
+}
+
+function beginWalking(input, direction) {
+  held.set(input, direction);
+  if (frame === undefined) frame = requestAnimationFrame(walk);
+}
+
+function stopWalking() {
+  held.clear();
+  if (frame !== undefined) cancelAnimationFrame(frame);
+  frame = undefined;
+  previousFrame = undefined;
+}
+
 map.addEventListener('keydown', event => {
   if (event.target !== map) return;
-  const direction = shortcuts[event.key];
-  if (!direction && event.key !== 'Enter') return;
-  event.preventDefault();
-  if (direction) move(direction);
-  else interact();
+  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  if (Object.hasOwn(shortcuts, key)) {
+    event.preventDefault();
+    if (!event.repeat) beginWalking(event.code, shortcuts[key]);
+  } else if (key === 'Enter' && !event.repeat) {
+    event.preventDefault();
+    interact();
+  }
+});
+window.addEventListener('keyup', event => held.delete(event.code));
+window.addEventListener('blur', stopWalking);
+map.addEventListener('blur', stopWalking);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopWalking();
 });
 controls.querySelectorAll('[data-move]').forEach(button => {
-  button.addEventListener('click', () => move(button.dataset.move));
+  button.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    button.focus({ preventScroll: true });
+    button.setPointerCapture(event.pointerId);
+    move(button.dataset.move, 5);
+    beginWalking(event.pointerId, button.dataset.move);
+  });
+  for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    button.addEventListener(eventName, event => held.delete(event.pointerId));
+  }
+  button.addEventListener('click', event => {
+    if (event.detail === 0) move(button.dataset.move, 14);
+  });
 });
 document.querySelector('#interact').addEventListener('click', interact);
 
