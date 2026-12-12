@@ -2,7 +2,7 @@ const stories = {
   book: { title: 'On my desk', pages: ["Ah, I'm still reading Clean Architecture by Robert C. Martin"] },
   cabinet: { title: 'Treat cabinet', pages: ['Brazos... is asking for snacks from the treat cabinet again.'] },
   chest: { title: 'Keepsake chest', pages: ["I collect music boxes and have been since I was a young child. I also keep a flash drive an old manager gave me once that has videos on how to improve as an engineer that I've been very grateful for and go back to listen to. I have other hidden keepsakes here as well, like photos of my old classmates and I from my coding bootcamp days."] },
-  plant: { title: 'Jalapeño plant', pages: ["I hope I can keep the jalapeño plant that Joca gave me alive 😅"] },
+  plant: { title: 'Jalapeño plant', pages: ["I hope I can keep the jalapeño plant that my friend gave me alive 😅"] },
   cake: { title: 'Cheesecake', pages: ["I wonder what I should make next... ❤️"] },
   coffee: { title: 'Coffee cup', pages: ["Gosh, I truly love Addison Coffee Roasters, I should order more coffee beans from them soon ❤️"] },
   desk: { title: 'Interview', pages: ["Would you like to interview my AI voice clone?"] },
@@ -86,6 +86,7 @@ let phase = 0;
 let facing = 1;
 let dir = 'right';
 let seated = false;
+let sitStarted = 0;
 let knitting = false;
 let headingToSeat = false;
 const knitExit = document.querySelector('#knit-exit');
@@ -114,7 +115,7 @@ function withinPettingDistance() {
 function drawScene() {
   petButton.style.left = (dogX * 100) + '%';
   petButton.style.top = (dogY * 100) + '%';
-  studio.draw({ x, y, seated, knitting, phase, facing, dir, dogX, dogY, dogFrame, dogLeft,
+  studio.draw({ x, y, seated, sitStarted, knitting, phase, facing, dir, dogX, dogY, dogFrame, dogLeft,
     alert: !cabinetOpened && ['attention', 'lead', 'waiting'].includes(dogState) });
 }
 let traveled = 0;
@@ -202,7 +203,9 @@ function openStory(prop, page = 0) {
     choices.append(link);
   }
   if (['desk','chair'].includes(prop.dataset.story)) {
+    sitStarted = performance.now();
     seated = true;
+    wake();
     phase = 0;
     drawScene();
     const sit = document.createElement('button');
@@ -254,7 +257,7 @@ function frame(time) {
     update();
   }
   updateBrazos(elapsed, time);
-  if (knitting || destination || keys.size || ['follow', 'attention', 'lead'].includes(dogState)) animation = requestAnimationFrame(frame);
+  if ((seated && time-sitStarted<340) || knitting || destination || keys.size || ['follow', 'attention', 'lead'].includes(dogState)) animation = requestAnimationFrame(frame);
   else {
     animation = undefined;
     previousTime = undefined;

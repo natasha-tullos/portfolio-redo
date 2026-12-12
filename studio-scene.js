@@ -18,6 +18,7 @@ const studio = (() => {
     return image;
   }
   const vertical = {down:sceneImage('walk-front'), up:sceneImage('walk-back')};
+  const deskPose = sceneImage('desk-seated');
   const seatedKnitter = sceneImage('knitting-seated');
   const matchingChair = sceneImage('dining-chair');
 
@@ -110,13 +111,6 @@ const studio = (() => {
     const person = () => actor(next.seated ? 333/W : next.x, next.seated ? 645/H : next.y, next.seated || (!vertical[next.dir] && next.facing < 0), () => {
       // Match the knitting portrait’s bun-to-chin measurement and keep feet anchored.
       ctx.scale(1.42,1.42);
-      if (next.seated) {
-        ctx.translate(-830,-595);
-        joint(backLeg,-.95);
-        joint(frontLeg,-.52);
-        piece(torso);
-        return;
-      }
       const portrait = vertical[next.dir];
       if (portrait?.naturalWidth) {
         const w = portrait.width;
@@ -167,7 +161,21 @@ const studio = (() => {
       }]);
       layers.push([.773, knittingProject]);
     } else {
-      layers.push([next.y,person],[.753,secondChair]);
+      const deskVisitor = () => {
+        if (!deskPose.naturalWidth) return;
+        const t = Math.min(1, Math.max(0,(performance.now()-next.sitStarted)/320));
+        const settle = 1-Math.pow(1-t,3);
+        ctx.drawImage(deskPose,219+8*settle,323+18*settle,165,211);
+        // The chair back sits between the visitor and the camera.
+        ctx.save();
+        ctx.translate(332,657);
+        ctx.scale(1.18,1.18);
+        ctx.translate(-332,-657);
+        ctx.clip(new Path2D('M314 551 Q315 495 370 490 Q396 484 394 510 L389 551 Q386 577 365 580 L334 580 Q316 579 314 566 Z'));
+        ctx.drawImage(plate,0,0,W,H);
+        ctx.restore();
+      };
+      layers.push([next.y,next.seated ? deskVisitor : person],[.753,secondChair]);
     }
     layers.sort(([a],[b]) => a-b).forEach(([,paint]) => paint());
   }
