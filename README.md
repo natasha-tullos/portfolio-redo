@@ -66,3 +66,11 @@ This section has moved here: https://facebook.github.io/create-react-app/docs/de
 ### `npm run build` fails to minify
 
 This section has moved here: https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify
+
+## Studio voice guide
+
+In ElevenLabs, create a portfolio agent and choose Natasha’s own clone in its Voice settings. If the clone still needs verification, Natasha completes that step in her account. Enable voice and text in the widget. Allowlist the portfolio hostnames and the HTTP preview host if needed. Put the public widget **agent ID** in the recorder button’s `data-agent-id` in `index.html`. The site loads the widget only when a visitor opens it. No API key or voice ID is used by the frontend.
+
+Suggested opening: “Hi, I’m Natasha’s AI portfolio guide. My audio is generated using a synthetic version of her voice. Ask me about her projects or how she works.”
+
+Give the agent only public portfolio material. Ask it to refer to Natasha in the third person, stick to her documented experience, and direct networking or hiring questions to her LinkedIn.

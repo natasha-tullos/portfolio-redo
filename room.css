@@ -35,3 +35,22 @@ button{cursor:pointer}
 dialog{width:min(39rem,calc(100% - 2rem));max-height:min(80svh,38rem);overflow:auto;padding:clamp(1rem,4vw,2rem);color:var(--ink);background:#322139;border:2px solid #d5a687;border-radius:1rem}
 dialog::backdrop{background:#1b1028b8}
 dialog p{line-height:1.65}
+/* The map layer and furniture use original pixel-art assets. */
+:root{--night:#172421;--ink:#f9efdb;--muted:#d3dacb;--plum:#344c41;--gold:#efcca0}
+.room{border-color:#b58a68;background:#53685f}
+.room::before{display:none}
+#tiles{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-2}
+.window{border-color:#b69170;background:linear-gradient(90deg,transparent 46%,#b69170 47% 52%,transparent 53%),linear-gradient(#304750,#5d7a78)}
+.rug{left:34%;right:34%;top:45%;bottom:18%;border-color:#b58976;background:#704e53}
+.prop{min-width:0;background:none;border:0;padding:4px;color:#fff3dd;isolation:isolate}
+.prop img{width:clamp(58px,12vw,122px);height:clamp(51px,9vw,93px);object-fit:contain;object-position:bottom;image-rendering:pixelated;filter:drop-shadow(2px 5px 0 #46332960)}
+.prop strong{background:#263a32;border:1px solid #e5c29a;border-radius:.2rem;padding:1px .4em;font-weight:600}
+.prop:hover,.prop.near{background:transparent;outline:2px dashed #fff5db}
+.recorder{left:50%;top:28%;transform:translateX(-50%)}
+.recorder img{width:clamp(36px,7vw,72px);height:clamp(37px,6vw,66px)}
+.face{border-radius:45%;background:#d8a383}
+.hair{background:#352a28;border-radius:50% 50% 32% 32%}
+.sweater{background:#47675a;border-color:#354a40}
+.leg{background:#3e3d45;border-color:#624538}
+.voice-feedback:empty{display:none}
+.voice-feedback{position:fixed;bottom:1rem;left:1rem;max-width:22rem;padding:.65rem;background:#263a32;color:#fff3dd;z-index:4}

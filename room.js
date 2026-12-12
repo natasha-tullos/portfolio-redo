@@ -1,4 +1,30 @@
+const studioMap = [
+  'wwwwwwwwwwwwwwww', 'wwwwwwwwwwwwwwww',
+  '0120210201202102', '2010121202010121',
+  '1021202011021202', '0212010120212010',
+  '1201020121201020', '2010121022010121',
+  '0121202100121202', '1202010121202010'
+];
+const tileFiles = { w: 'wall', 0: 'oak-0', 1: 'oak-1', 2: 'oak-2' };
+const tileCanvas = document.querySelector('#tiles');
+const tileContext = tileCanvas.getContext('2d');
+tileCanvas.width = studioMap[0].length * 32;
+tileCanvas.height = studioMap.length * 32;
+for (const [id, file] of Object.entries(tileFiles)) {
+  const tile = new Image();
+  tile.addEventListener('load', () => {
+    studioMap.forEach((row, y) => [...row].forEach((cell, x) => {
+      if (cell === id) tileContext.drawImage(tile, x * 32, y * 32);
+    }));
+  });
+  tile.src = 'images/studio/' + file + '.png';
+}
+
 const stories = {
+  recorder: {
+    title: 'Audio guide',
+    pages: ['This is where you can ask about the work in this room. The ElevenLabs guide uses a synthetic version of my voice, so it’s an AI conversation.']
+  },
   desk: {
     title: 'My desk',
     pages: [
@@ -87,7 +113,11 @@ function openStory(prop, page = 0) {
   destination = undefined;
   const entry = stories[prop.dataset.story];
   document.querySelector('#speaker').textContent = entry.title;
-  document.querySelector('#story').textContent = entry.pages[page];
+  const story = document.querySelector('#story');
+  story.textContent = entry.pages[page];
+  if (prop.dataset.story === 'recorder' && !prop.dataset.agentId.trim()) {
+    story.textContent = 'The audio guide is still being set up. In the meantime, the desk and kitchen table have stories you can read.';
+  }
   choices.replaceChildren();
   if (entry.pages.length > 1) {
     const more = document.createElement('button');
@@ -101,6 +131,15 @@ function openStory(prop, page = 0) {
     link.textContent = label;
     link.href = url;
     choices.append(link);
+  }
+  if (prop.dataset.agentId?.trim()) {
+    const launch = document.createElement('button');
+    launch.textContent = 'Open the AI voice guide';
+    launch.addEventListener('click', () => {
+      dialogue.close();
+      openVoice(prop.dataset.agentId.trim());
+    });
+    choices.append(launch);
   }
   if (!dialogue.open) dialogue.showModal();
 }
@@ -191,3 +230,21 @@ document.querySelectorAll('[data-key]').forEach(button => {
 });
 dialogue.addEventListener('close', () => room.focus({ preventScroll: true }));
 update();
+
+function openVoice(agentId) {
+  const host = document.querySelector('#voice-widget');
+  const status = document.querySelector('#voice-feedback');
+  if (host.firstElementChild) return;
+  const widget = document.createElement('elevenlabs-convai');
+  widget.setAttribute('agent-id', agentId);
+  const script = document.createElement('script');
+  script.src = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
+  script.async = true;
+  status.textContent = 'Loading the ElevenLabs guide…';
+  script.addEventListener('load', () => { status.textContent = ''; });
+  script.addEventListener('error', () => {
+    host.replaceChildren();
+    status.textContent = 'The guide couldn’t load. Visit the recorder to try again.';
+  });
+  host.append(widget, script);
+}
