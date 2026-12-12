@@ -19,19 +19,21 @@
   <section class="room" id="room" tabindex="0" aria-label="Natasha’s playable portfolio" aria-describedby="help">
     <canvas id="tiles" aria-hidden="true"></canvas>
     <button id="pet-brazos" class="prop" aria-label="Pet Brazos"><strong>Pet Brazos</strong></button>
-    <button class="prop desk" data-story="desk" data-agent-id=""><strong>My desk</strong></button>
+    <button class="prop desk" data-story="desk" data-agent-id=""><strong>Computer</strong></button>
     <button class="prop chair" data-story="chair"><strong>Sit for an interview</strong></button>
+    <button class="prop basket" data-story="basket"><strong>Knitting basket</strong></button>
     <button class="prop book" data-story="book"><strong>Read the book</strong></button>
     <button class="prop table" data-story="table"><strong>Kitchen table</strong></button>
     <button class="prop shelf" data-story="shelf"><strong>Hobby shelf</strong></button>
-    <button class="prop door" data-story="door"><strong>Keepsake chest</strong></button>
+    <button class="prop door" data-story="door"><strong>Front door</strong></button>
     <button class="prop recorder" data-story="recorder" data-agent-id=""><strong>Audio guide</strong></button>
     <button class="prop cabinet" data-story="cabinet"><strong>Treat cabinet</strong></button>
 
+    <button id="knit-exit" hidden>Press Enter to put down your knitting</button>
   </section>
   <footer class="controls">
     <p id="help">Walk with WASD or the arrow keys. Press Enter beside an object, or select it to walk there.</p>
-    <p id="hint" role="status">Try the desk first. I’ve got a CSS story for you.</p>
+    <p id="hint" role="status">Follow the runner to the front door to find my contact details.</p>
     <div class="dpad" aria-label="On-screen controls">
       <button type="button" data-key="ArrowLeft" aria-label="Walk left">←</button>
       <button type="button" data-key="ArrowUp" aria-label="Walk up">↑</button>
@@ -50,9 +52,6 @@
 <section id="interview" hidden aria-label="Desk interview">
   <header><h2>Interview with Natasha</h2><button id="stand">Leave chair</button></header>
   <p id="answer" aria-live="polite">Pull up a chair 😊 What would you like to ask me?</p>
-  <button data-question="grid">How did you choose CSS Grid at Celero?</button>
-  <button data-question="product">What helps you work with product?</button>
-  <button id="interview-voice">Talk with my AI voice</button>
 </section>
 <div id="voice-widget"></div>
 <p id="voice-feedback" class="voice-feedback" role="status"></p>

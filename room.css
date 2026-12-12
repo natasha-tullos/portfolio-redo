@@ -68,3 +68,5 @@ dialog::backdrop{background:#35102b40}
 #pet-brazos.petted::after{content:"♥";position:absolute;top:-15%;left:44%;color:#d45c87;text-shadow:1px 2px #532842;font-size:clamp(18px,3vw,38px);pointer-events:none;animation:pet-heart .8s ease-out 2}
 @keyframes pet-heart{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-65%)}}
 @media(prefers-reduced-motion:reduce){#pet-brazos.petted::after{animation:none}}
+
+#knit-exit{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);background:#fff0dc;color:#503441;border:1px solid #c6a18f;border-radius:1rem;padding:.3rem .8rem;font:1rem Georgia,serif}

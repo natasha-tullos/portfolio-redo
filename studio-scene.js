@@ -64,14 +64,30 @@ const studio = (() => {
     state = next;
     if (!plate.naturalWidth) return;
     ctx.drawImage(plate, 0, 0, W, H);
+    // A wood threshold and brass handle mark the end of the entrance runner.
+    ctx.fillStyle = '#653c40'; ctx.fillRect(760,776,117,23);
+    ctx.fillStyle = '#a86e55'; ctx.fillRect(765,780,107,15);
+    ctx.fillStyle = '#eac283'; ctx.fillRect(845,784,14,4);
     if (!cast.naturalWidth) return;
     const stride = next.phase ? (1 - Math.cos(next.phase * Math.PI * 2)) / 2 : 0;
-    const person = () => actor(next.seated ? 333/W : next.x, next.seated ? 624/H : next.y, next.seated || next.facing < 0, () => {
-      if (next.seated) {
+    const person = () => actor(next.knitting ? 1219/W : next.seated ? 333/W : next.x, next.knitting ? 688/H : next.seated ? 624/H : next.y, next.knitting || next.seated || next.facing < 0, () => {
+      if (next.seated || next.knitting) {
         ctx.translate(-830,-595);
         joint(backLeg,-.95);
         joint(frontLeg,-.52);
         piece(torso);
+        if (next.knitting) {
+          const stitch = Math.sin(performance.now()/175);
+          ctx.fillStyle = '#ad789e';
+          ctx.fillRect(832,532,29,16);
+          ctx.strokeStyle = '#704a36';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(835,540); ctx.lineTo(863,514+stitch*6);
+          ctx.moveTo(855,540); ctx.lineTo(837,513-stitch*6);
+          ctx.stroke();
+          joint(nearArm, -1.05+.08*stitch,818,501);
+        }
         return;
       }
       ctx.translate(-830, -595 - 3 * stride);
@@ -89,7 +105,7 @@ const studio = (() => {
       piece(dog);
       if (next.alert) ctx.drawImage(cast, 1269, 465, 38, 38, 1269, 465, 38, 38);
     });
-    const layers = [[next.y, person], [next.dogY, pet], [.753, secondChair], [.77, diningLayer]];
+    const layers = [[next.knitting ? .765 : next.y, person], [next.dogY, pet], [.753, secondChair], [.77, diningLayer]];
     layers.sort(([a],[b]) => a-b).forEach(([,paint]) => paint());
   }
   // Each object has a floor position where the visitor can approach it.
@@ -101,19 +117,21 @@ const studio = (() => {
     table: [1029, 503, 164, 220, .756, .76],
     cabinet: [1172, 428, 73, 102, .735, .607],
     recorder: [1496, 371, 137, 202, .90, .65],
-    door: [143, 697, 96, 85, .153, .795]
+    basket: [1494,585,132,158,.913,.785],
+    door: [758,771,121,30,.49,.834]
   };
   for (const [id, [x,y,w,h]] of Object.entries(props)) {
     const button = document.querySelector('[data-story="'+id+'"]');
     Object.assign(button.style, { left:x/W*100+'%', top:y/H*100+'%', width:w/W*100+'%', height:h/H*100+'%' });
   }
   function walkable(x,y) {
+    if (x >= .458 && x <= .52 && y >= .62 && y <= .848) return true;
     if (x < .14 || x > .96 || y < .585 || y > .795) return false;
     if (x > .42 && x < .56 && y > .665) return false;
     if (x > .575 && x < .748 && y > .637 && y < .775) return false;
     return !(x < .247 && y < .71);
   }
-  const junctions = [[.265,.635],[.265,.74],[.39,.635],[.56,.635],[.565,.784],[.756,.784],[.756,.623],[.565,.623],[.735,.605]];
+  const junctions = [[.49,.635],[.265,.635],[.265,.74],[.39,.635],[.56,.635],[.565,.784],[.756,.784],[.756,.623],[.565,.623],[.735,.605]];
   function clearPath(x,y,gx,gy) {
     const steps = Math.ceil(Math.hypot(gx-x,gy-y)*250);
     for (let i=1;i<=steps;i++) {

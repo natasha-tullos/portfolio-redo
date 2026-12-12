@@ -5,14 +5,7 @@ const stories = {
     title: 'Audio guide',
     pages: ['This is where you can ask about the work in this room. The ElevenLabs guide uses a synthetic version of my voice, so it’s an AI conversation.']
   },
-  desk: {
-    title: 'My desk',
-    pages: [
-      'Okay, so I needed a grid where long values could cut off neatly and you could still read the whole thing. I tried tables first. We already had Flexbox in the app, so I tried to make that work too. I ended up with CSS Grid and MUI, and we used the same three-by-three limit across the app.',
-      'I also spent a lot of time on Jest mocks that weren’t mocking what we thought they were 😅 It made me think more about whether a test would actually fail if I broke the thing I was trying to test. Then we moved to Vitest.'
-    ],
-    links: [['Experience', 'career.html'], ['GitHub', 'https://github.com/natasha-tullos']]
-  },
+  desk: { title: 'Interview', pages: ["Would you like to interview my AI voice clone?"] },
   table: {
     title: 'Kitchen table',
     pages: [
@@ -22,17 +15,12 @@ const stories = {
   },
   shelf: {
     title: 'Hobby shelf',
-    pages: [
-      'I’m 300+ hours into Super Fantasy Kingdom, which is an entirely reasonable amount of time to spend figuring out where to put my archers 😂 Some units have passives that help the others, so I keep finding new things I want to try.',
-      'I’ve also been crocheting and knitting since high school. I learn a lot from my mistakes, and sometimes doing the same pattern over and over is exactly what I want after a long day. Brazos, my cockapoo and absolutely my son, is also very important around here.'
-    ]
+    pages: ["Some of my hobbies includes working out, I really love strength training and doing cardio on my stationary bike. I knit and crochet, currently I'm knitting my husband a T-Shirt. I enjoy baking a variety of things like cheesecakes, cookies, breads, etc. I enjoy hanging out with friends and trying new things. I enjoy playing video games too, currently it's Super Fantasy Kingdom and Alien Isolation with my husband, next it's probably going to be Graveyard Keeper 2."]
   },
   door: {
-    title: 'Keepsake chest',
-    pages: [
-      'Some of the best help I’ve gotten while looking for work started with someone saying, “Hey, I know someone you should talk to.” If you’re working on something interesting or just want to talk React, I’d love to hear from you 😁'
-    ],
-    links: [['LinkedIn', 'https://www.linkedin.com/in/natasha-tullos/'], ['X', 'https://x.com/natashatullos'], ['Projects', 'projects.html']]
+    title: 'Front door',
+    pages: ["Onto new adventures! If you're looking for a software engineer, here's how you can find me on my adventure."],
+    links: [['LinkedIn', 'https://www.linkedin.com/in/natasha-tullos/'], ['GitHub', 'https://github.com/natasha-tullos']]
   }
 };
 
@@ -105,6 +93,16 @@ let phase = 0;
 let facing = 1;
 let dir = 'down';
 let seated = false;
+let knitting = false;
+let headingToSeat = false;
+const knitExit = document.querySelector('#knit-exit');
+function standFromKnitting() {
+  knitting = false;
+  knitExit.hidden = true;
+  room.focus();
+  update();
+}
+knitExit.onclick = standFromKnitting;
 
 const petButton = document.querySelector('#pet-brazos');
 let petTimer;
@@ -123,7 +121,7 @@ function withinPettingDistance() {
 function drawScene() {
   petButton.style.left = (dogX * 100) + '%';
   petButton.style.top = (dogY * 100) + '%';
-  studio.draw({ x, y, seated, phase, facing, dir, dogX, dogY, dogFrame, dogLeft,
+  studio.draw({ x, y, seated, knitting, phase, facing, dir, dogX, dogY, dogFrame, dogLeft,
     alert: !cabinetOpened && ['attention', 'lead', 'waiting'].includes(dogState) });
 }
 let traveled = 0;
@@ -162,8 +160,17 @@ function movePlayer(nextX, nextY) {
 function openStory(prop, page = 0) {
   keys.clear();
   destination = undefined;
-  if (prop.dataset.story === 'chair') {
-    beginInterview();
+  if (prop.dataset.story === 'basket') {
+    if (!headingToSeat) {
+      headingToSeat = true;
+      destination = prop;
+    } else {
+      headingToSeat = false;
+      knitting = true;
+      knitExit.hidden = false;
+      knitExit.focus();
+    }
+    wake();
     return;
   }
   if (prop === cabinet) {
@@ -171,12 +178,12 @@ function openStory(prop, page = 0) {
     if (dogState !== 'rest') dogState = 'waiting';
     updateBrazos(0, 0);
   }
-  const entry = stories[prop.dataset.story];
+  const entry = stories[prop.dataset.story === 'chair' ? 'desk' : prop.dataset.story];
   document.querySelector('#speaker').textContent = entry.title;
   const story = document.querySelector('#story');
   story.textContent = entry.pages[page];
   if (prop.dataset.story === 'recorder' && !agentId()) {
-    story.textContent = 'The audio guide is still being set up. In the meantime, the desk and kitchen table have stories you can read.';
+    story.textContent = 'The audio guide is still being set up. In the meantime, the shelf and kitchen table have stories you can read.';
   }
   choices.replaceChildren();
   if (entry.pages.length > 1) {
@@ -192,10 +199,14 @@ function openStory(prop, page = 0) {
     link.href = url;
     choices.append(link);
   }
-  if (prop.dataset.story === 'desk') {
+  if (['desk','chair'].includes(prop.dataset.story)) {
     const sit = document.createElement('button');
-    sit.textContent = 'Sit down for an interview';
-    sit.onclick = () => { dialogue.close(); walkTo(room.querySelector('[data-story="chair"]')); };
+    sit.textContent = 'Yes, start the interview';
+    sit.onclick = () => { dialogue.close(); beginInterview(); };
+    const cancel = document.createElement('button');
+    cancel.textContent = 'Maybe later';
+    cancel.onclick = () => dialogue.close();
+    choices.append(cancel);
     choices.prepend(sit);
   }
   if (prop.dataset.story === 'recorder' && agentId()) {
@@ -226,7 +237,7 @@ function frame(time) {
 
     const width = room.clientWidth;
     const height = room.clientHeight;
-    const [goalX, goalY] = studio.approach(destination.dataset.story);
+    const [goalX, goalY] = headingToSeat ? [.756,.745] : studio.approach(destination.dataset.story);
     const [targetX, targetY] = studio.waypoint(x, y, goalX, goalY);
     arrived = Math.hypot(goalX * width - px, goalY * height - py) < 4;
     dx = targetX * width - px;
@@ -247,7 +258,7 @@ function frame(time) {
     update();
   }
   updateBrazos(elapsed, time);
-  if (destination || keys.size || ['follow', 'attention', 'lead'].includes(dogState)) animation = requestAnimationFrame(frame);
+  if (knitting || destination || keys.size || ['follow', 'attention', 'lead'].includes(dogState)) animation = requestAnimationFrame(frame);
   else {
     animation = undefined;
     previousTime = undefined;
@@ -261,6 +272,8 @@ function wake() {
 }
 
 function walkTo(prop) {
+  if (knitting) standFromKnitting();
+  headingToSeat = false;
   if (seated) leaveInterview();
   room.focus({ preventScroll: true });
   keys.clear();
@@ -285,12 +298,17 @@ function interact() {
   else walkTo(nearest.prop);
 }
 document.addEventListener('keydown', event => {
+  if (knitting) {
+    if (event.key === 'Enter') { event.preventDefault(); if (!event.repeat) standFromKnitting(); }
+    return;
+  }
   if (seated || dialogue.open || event.altKey || event.metaKey || event.ctrlKey) return;
   if (event.target.closest('input,textarea,select,[contenteditable],a')) return;
   if (event.key === 'Enter' && event.target.closest('button')) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (Object.hasOwn(directions, key)) {
     event.preventDefault();
+    headingToSeat = false;
     destination = undefined;
     keys.set(event.code, directions[key]);
     wake();
@@ -307,9 +325,10 @@ props.forEach(prop => prop.addEventListener('click', () => walkTo(prop)));
 document.querySelector('#interact').addEventListener('click', interact);
 document.querySelectorAll('[data-key]').forEach(button => {
   button.addEventListener('pointerdown', event => {
-    if (seated || event.button !== 0) return;
+    if (knitting || seated || event.button !== 0) return;
     button.focus();
     button.setPointerCapture(event.pointerId);
+    headingToSeat = false;
     destination = undefined;
     keys.set(event.pointerId, directions[button.dataset.key]);
     wake();
@@ -318,7 +337,7 @@ document.querySelectorAll('[data-key]').forEach(button => {
     button.addEventListener(name, event => keys.delete(event.pointerId));
   }
   button.addEventListener('click', event => {
-    if (seated || event.detail !== 0) return;
+    if (knitting || seated || event.detail !== 0) return;
     const [dx, dy] = directions[button.dataset.key];
     movePlayer(x + dx * 12 / room.clientWidth, y + dy * 12 / room.clientHeight);
     update();
@@ -335,7 +354,8 @@ function beginInterview() {
   keys.clear();
   phase = 0;
   interview.hidden = false;
-  answer.textContent = 'Pull up a chair 😊 What would you like to ask me?';
+  answer.textContent = agentId() ? '' : 'My voice interview is still being set up.';
+  if (agentId()) openVoice(agentId());
   document.querySelector('#stand').focus();
   drawScene();
 }
@@ -349,13 +369,6 @@ function leaveInterview() {
 }
 document.querySelector('#stand').onclick = leaveInterview;
 interview.addEventListener('keydown', event => { if (event.key === 'Escape') leaveInterview(); });
-interview.querySelectorAll('[data-question]').forEach(button => {
-  button.onclick = () => { answer.textContent = button.dataset.question === 'grid' ? stories.desk.pages[0] : stories.table.pages[0]; };
-});
-document.querySelector('#interview-voice').onclick = () => {
-  if (agentId()) openVoice(agentId());
-  else answer.textContent = 'My AI voice interview is still being set up. You can ask either question here in the meantime.';
-};
 dialogue.addEventListener('close', () => room.focus({ preventScroll: true }));
 update();
 
