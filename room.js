@@ -102,9 +102,10 @@ let x = .5;
 let y = .59;
 let phase = 0;
 let facing = 1;
+let dir = 'down';
 
 function drawScene() {
-  studio.draw({ x, y, phase, facing, dogX, dogY, dogFrame, dogLeft,
+  studio.draw({ x, y, phase, facing, dir, dogX, dogY, dogFrame, dogLeft,
     alert: !cabinetOpened && ['attention', 'lead', 'waiting'].includes(dogState) });
 }
 let traveled = 0;
@@ -215,6 +216,7 @@ function frame(time) {
     traveled += motion;
     phase = motion ? (traveled % 24) / 24 : 0;
     if (Math.abs(dx) > 2) facing = Math.sign(dx);
+    if (motion) dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
     update();
   }
   updateBrazos(elapsed, time);

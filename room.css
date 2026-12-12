@@ -1,36 +1,45 @@
 :root{
   color-scheme:dark;
-  --background:#211b29;
-  --paper:#f2d7b3;
-  --muted:#cebeca;
-  --ink:#282333;
-  --hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+  --void:#2b1638;
+  --line:#3a1a40;
+  --cream:#f8eab4;
+  --muted:#c9b7d6;
+  --wine:#8b2a4a;
+  --link:#0b45ff;
   --pixel:"Pixelify Sans",ui-monospace,monospace
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--background);color:var(--paper);font:1rem/1.5 "DM Sans",system-ui,sans-serif}
+/* Pixelify Sans draws "fi" as one glyph that reads as "A"; the font shorthand would re-enable it per element. */
+*,*::before{font-variant-ligatures:none !important}
+body{margin:0;background:var(--void);color:var(--cream);font:1rem/1.5 var(--pixel)}
 button,a{font:inherit}
-a{color:var(--paper);text-underline-offset:.2em}
+a{color:var(--cream);text-underline-offset:.2em}
 button{cursor:pointer}
-:focus-visible{outline:3px solid #eabd82;outline-offset:3px}
+:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 .game{width:min(100% - 1.5rem,960px);margin:1rem auto}
 .hud,.controls,dialog header{display:flex;align-items:center;justify-content:space-between;gap:.55rem 1rem;flex-wrap:wrap}
 .hud{margin-bottom:.75rem}
-.hud h1{font:700 clamp(2.5rem,6vw,3.6rem)/1 var(--hand);margin:0}
+.hud h1{font:600 clamp(1.8rem,5vw,2.6rem)/1 var(--pixel);margin:0;letter-spacing:.02em}
 .hud p,.controls p{margin:.25rem 0;color:var(--muted)}
-.room{position:relative;aspect-ratio:5/3;background:#282333;isolation:isolate}
+.room{position:relative;aspect-ratio:5/3;background:var(--void);isolation:isolate}
 #tiles{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
 .prop{position:absolute;display:grid;place-items:end center;background:transparent;border:0;padding:0;touch-action:manipulation}
-.prop strong{display:block;opacity:0;position:absolute;bottom:-.5rem;left:50%;translate:-50% 100%;white-space:nowrap;background:var(--paper);color:var(--ink);padding:.14rem .4rem;font:600 1rem var(--pixel);z-index:2;pointer-events:none}
-.prop:hover,.prop:focus-visible,.prop.near{outline:2px dashed var(--paper);outline-offset:2px;z-index:1}
+.prop strong{display:block;opacity:0;position:absolute;bottom:-.5rem;left:50%;translate:-50% 100%;white-space:nowrap;background:#fff;color:#000;border:3px solid #000;padding:.05rem .4rem;font:600 1rem var(--pixel);z-index:2;pointer-events:none}
+.prop:hover,.prop:focus-visible,.prop.near{outline:2px dashed var(--cream);outline-offset:2px;z-index:1}
 .prop:hover strong,.prop:focus-visible strong,.prop.near strong{opacity:1}
 .controls{padding-top:.55rem}
-.dpad,.choices{display:flex;flex-wrap:wrap;gap:.5rem}
-.dpad button,dialog button,.choices a{background:#443448;color:var(--paper);border:1px solid #9b7f98;padding:.45rem .7rem;text-decoration:none;touch-action:none}
-dialog{width:min(39rem,calc(100% - 2rem));max-height:75svh;overflow:auto;margin:auto auto 5vh;padding:1rem 1.25rem;color:var(--ink);background:var(--paper);border:4px solid var(--ink);box-shadow:0 0 0 2px var(--paper);font:1.25rem/1.45 var(--pixel)}
-dialog h2{margin:0;font:600 1.45rem var(--pixel)}
-dialog::backdrop{background:#20182878}
+.dpad,.choices{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;align-items:center}
+.dpad button{background:var(--line);color:var(--cream);border:3px solid var(--cream);padding:.3rem .65rem;touch-action:none}
+/* The dialogue box: white card, heavy black frame, blue underlined links. */
+dialog{width:min(40rem,calc(100% - 2rem));max-height:75svh;overflow:auto;margin:auto auto 5vh;padding:1rem 1.4rem 1.1rem;color:#000;background:#fff;border:6px solid #000;border-radius:0;font:1.3rem/1.45 var(--pixel)}
+dialog h2{margin:0;font:600 1rem var(--pixel);color:var(--wine);text-transform:uppercase;letter-spacing:.08em}
+dialog header button{background:none;border:0;color:#000;font-size:1.6rem;line-height:1;padding:0 .2rem}
+dialog p{margin:.4rem 0 .6rem}
+.choices a{color:var(--link);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.25em}
+.choices button{background:none;border:0;padding:0;color:#000}
+.choices button::before{content:"▶ "}
+dialog::backdrop{background:#2b163880}
 .voice-feedback:empty{display:none}
-.voice-feedback{position:fixed;bottom:1rem;left:1rem;max-width:22rem;padding:.65rem;background:#443448;z-index:4}
+.voice-feedback{position:fixed;bottom:1rem;left:1rem;max-width:22rem;padding:.65rem;background:#fff;color:#000;border:4px solid #000;z-index:4}
 @media (min-width:664px) and (max-width:983px){.game{width:640px}}
 @media (min-width:344px) and (max-width:663px){.game{width:320px}}
